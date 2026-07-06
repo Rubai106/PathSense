@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { LiveCamera } from "@/features/live-camera/components/live-camera";
 
 export default function LiveCameraPage() {
-  return <PlaceholderPage title="Live Camera" />;
+  return <LiveCamera />;
 }

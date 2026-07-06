@@ -4,11 +4,17 @@ import { cn } from "@/lib/utils";
 type DashboardBadgeProps = {
   children: React.ReactNode;
   tone?: BadgeTone;
-  className?: string;
-};
+} & React.HTMLAttributes<HTMLSpanElement>;
 
-export function DashboardBadge({ children, tone = "neutral", className }: DashboardBadgeProps) {
+export function DashboardBadge({
+  children,
+  tone = "neutral",
+  className,
+  ...props
+}: DashboardBadgeProps) {
   return (
-    <span className={cn("pathsense-badge", `pathsense-badge-${tone}`, className)}>{children}</span>
+    <span className={cn("pathsense-badge", `pathsense-badge-${tone}`, className)} {...props}>
+      {children}
+    </span>
   );
 }

@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { AiWorkspace } from "@/features/ai-workspace/components/ai-workspace";
 
 export default function AiWorkspacePage() {
-  return <PlaceholderPage title="AI Workspace" />;
+  return <AiWorkspace />;
 }
