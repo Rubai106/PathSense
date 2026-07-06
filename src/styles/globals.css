@@ -333,12 +333,118 @@ p {
   background: var(--success);
 }
 
+.pathsense-badge-warning {
+  background: var(--warning);
+}
+
+.pathsense-badge-error {
+  background: var(--error);
+}
+
+.pathsense-badge-neutral {
+  background: var(--bg-app);
+}
+
 .pathsense-text-xs {
   font-size: 11px;
 }
 
+.pathsense-text-sm {
+  font-size: 13px;
+}
+
+.pathsense-text-muted {
+  color: var(--text-muted);
+}
+
 .pathsense-font-mono {
   font-family: var(--font-mono), monospace;
+}
+
+.pathsense-font-medium {
+  font-weight: 500;
+}
+
+.pathsense-font-semibold {
+  font-weight: 600;
+}
+
+.pathsense-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.pathsense-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--sp-3);
+}
+
+.pathsense-col-4 {
+  grid-column: span 4;
+}
+
+.pathsense-col-8 {
+  grid-column: span 8;
+}
+
+.pathsense-col-12 {
+  grid-column: span 12;
+}
+
+.pathsense-data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pathsense-data-table th {
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.pathsense-data-table td {
+  padding: 12px;
+  border-bottom: 2px solid var(--bg-app);
+  font-size: 13px;
+}
+
+.pathsense-data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pathsense-data-table tr:hover td {
+  background: #fafafa;
+}
+
+.pathsense-meta-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--bg-app);
+  font-size: 12px;
+}
+
+.pathsense-meta-row:last-child {
+  border-bottom: none;
+}
+
+.pathsense-meta-key {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.pathsense-meta-val {
+  font-family: var(--font-mono), monospace;
+  font-weight: 600;
 }
 
 .pathsense-content-scroll {
