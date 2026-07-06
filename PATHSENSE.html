@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PathSense — Enterprise AI Spatial Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      /* Muted Palette - No Neon */
+      --bg-app: #F4F5F8;
+      --surface: #FFFFFF;
+      --primary: #9486c4;
+      --accent: #89C4E1;
+      --success: #A3C9A8;
+      --warning: #F0C987;
+      --error: #D98C8C;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+      --border-color: #000000;
+      
+      /* Brutalist / Enterprise Tokens */
+      --border-width: 3px;
+      --radius: 8px;
+      --shadow: 4px 4px 0px var(--border-color);
+      --shadow-hover: 2px 2px 0px var(--border-color);
+      --shadow-pressed: 0px 0px 0px var(--border-color);
+      
+      /* Spacing System */
+      --sp-1: 8px;
+      --sp-2: 16px;
+      --sp-3: 24px;
+      --sp-4: 32px;
+      --sp-6: 48px;
+      
+      /* Typography */
+      --font-sans: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography Hierarchy (Apple/Linear style) */
+    h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+    h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 8px; }
+    h3 { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+    p { font-size: 14px; line-height: 1.5; }
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 11px; }
+    .text-muted { color: var(--text-muted); }
+    .font-mono { font-family: var(--font-mono); }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+
+    /* Layout */
+    #app-container { display: flex; width: 100%; height: 100%; }
+
+    /* Sidebar */
+    aside {
+      width: 260px;
+      background: var(--surface);
+      border-right: var(--border-width) solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      height: 56px;
+      padding: 0 var(--sp-2);
+      border-bottom: var(--border-width) solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-1);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .nav-group { padding: var(--sp-2) var(--sp-1); }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px var(--sp-1); border-radius: 6px; cursor: pointer;
+      font-size: 13px; font-weight: 500; color: var(--text-muted);
+      transition: all 100ms ease; margin-bottom: 2px;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 10px; }
+    .nav-item i { width: 16px; height: 16px; stroke-width: 2px; }
+    .nav-item:hover { background-color: var(--bg-app); color: var(--text-main); }
+    .nav-item.active {
+      background-color: var(--primary); color: var(--surface);
+      border: 2px solid var(--border-color); font-weight: 600;
+      transform: translateX(4px); box-shadow: 2px 2px 0px var(--border-color);
+    }
+
+    /* Main Content */
+    main { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+    /* Toolbar */
+    header {
+      height: 56px; background: var(--surface);
+      border-bottom: var(--border-width) solid var(--border-color);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 var(--sp-3);
+    }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+    .breadcrumb .current { color: var(--text-main); font-weight: 600; }
+    
+    /* Command Shortcut Hint */
+    .cmd-hint {
+      display: flex; align-items: center; gap: 4px;
+      background: var(--bg-app); border: 2px solid var(--border-color);
+      padding: 4px 8px; border-radius: 4px; font-size: 11px; font-family: var(--font-mono); font-weight: 600;
+      color: var(--text-muted); cursor: pointer;
+    }
+
+    .toolbar-actions { display: flex; align-items: center; gap: var(--sp-2); }
+
+    /* Components */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; font-size: 13px; font-weight: 600; font-family: var(--font-sans);
+      background: var(--surface); color: var(--text-main);
+      border: var(--border-width) solid var(--border-color); border-radius: var(--radius);
+      box-shadow: var(--shadow); cursor: pointer; transition: all 100ms ease;
+    }
+    .btn:hover { transform: translate(2px, 2px); box-shadow: var(--shadow-hover); }
+    .btn:active { transform: translate(4px, 4px); box-shadow: var(--shadow-pressed); }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .btn-icon { padding: 6px; }
+    .btn-icon i { width: 16px; height: 16px; }
+    .btn-primary { background: var(--primary); }
+    .btn-accent { background: var(--accent); }
+
+    .card {
+      background: var(--surface); border: var(--border-width) solid var(--border-color);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--sp-3);
+      display: flex; flex-direction: column;
+    }
+    
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      font-size: 11px; font-weight: 600; border: 2px solid var(--border-color); border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-success { background: var(--success); }
+    .badge-warning { background: var(--warning); }
+    .badge-error { background: var(--error); }
+    .badge-neutral { background: var(--bg-app); }
+
+    /* Scroll Area */
+    .content-scroll { flex: 1; padding: var(--sp-4); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-3); }
+    .view-section { display: none; }
+    .view-section.active { display: flex; flex-direction: column; gap: var(--sp-3); animation: fadeIn 150ms ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Data Tables (Linear Style) */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 8px 12px; font-size: 12px; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid var(--border-color); }
+    .data-table td { padding: 12px; font-size: 13px; border-bottom: 2px solid var(--bg-app); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #fafafa; }
+
+    /* Sub-layout Grids */
+    .grid-dashboard { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--sp-3); }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    /* Live Camera HUD */
+    .hud-container { display: flex; gap: var(--sp-3); height: calc(100vh - 160px); }
+    .hud-main { flex: 1; background: #E5E7EB; border: var(--border-width) solid var(--border-color); border-radius: var(--radius); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background-image: radial-gradient(#d1d5db 2px, transparent 2px); background-size: 20px 20px; }
+    .hud-sidebar { width: 320px; display: flex; flex-direction: column; gap: var(--sp-2); overflow-y: auto; }
+    
+    .bounding-box { position: absolute; border: 3px solid var(--primary); border-radius: 4px; background: rgba(148, 134, 196, 0.1); }
+    .bounding-label { position: absolute; top: -26px; left: -3px; background: var(--primary); color: var(--text-main); border: 2px solid var(--border-color); font-size: 11px; font-weight: 600; padding: 2px 6px; font-family: var(--font-mono); white-space: nowrap; }
+
+    /* Telemetry / Meta info */
+    .meta-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--bg-app); font-size: 12px; }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-key { color: var(--text-muted); font-weight: 500; }
+    .meta-val { font-family: var(--font-mono); font-weight: 600; }
+
+    /* AI Workspace */
+    .timeline { border-left: 2px solid var(--border-color); margin-left: 8px; padding-left: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .timeline-item { position: relative; }
+    .timeline-item::before { content: ''; position: absolute; left: -22px; top: 4px; width: 10px; height: 10px; background: var(--surface); border: 2px solid var(--border-color); border-radius: 50%; }
+    .timeline-item.done::before { background: var(--success); }
+    .timeline-item.active::before { background: var(--accent); }
+
+    /* Command Palette Modal */
+    #command-palette { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.2); backdrop-filter: blur(2px); z-index: 100; align-items: flex-start; justify-content: center; padding-top: 15vh; }
+    #command-palette.open { display: flex; }
+    .cmd-modal { width: 600px; background: var(--surface); border: var(--border-width) solid var(--border-color); box-shadow: 8px 8px 0px var(--border-color); border-radius: var(--radius); overflow: hidden; }
+    .cmd-input { width: 100%; padding: 16px; font-size: 16px; border: none; border-bottom: 2px solid var(--border-color); font-family: var(--font-sans); outline: none; }
+    .cmd-list { max-height: 300px; overflow-y: auto; padding: 8px; }
+    .cmd-item { padding: 12px; display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 6px; }
+    .cmd-item:hover { background: var(--bg-app); }
+    .cmd-item i { color: var(--text-muted); }
+
+    /* Ported app logic blocks, styled to match current UI */
+    .progress-bar { height: 8px; background: var(--bg-app); border: 2px solid var(--border-color); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); }
+    .score-ring { position: relative; width: 120px; height: 120px; flex: 0 0 auto; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring-value { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-mono); font-weight: 700; }
+    .score-ring-value span:first-child { font-size: 28px; line-height: 1; }
+    .score-ring-value span:last-child { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+    .risk-item { display: flex; gap: 12px; padding: 12px; border: 2px solid var(--border-color); border-radius: 6px; background: var(--bg-app); }
+    .risk-sev { width: 8px; border-radius: 3px; flex-shrink: 0; }
+    .map-pin { position: absolute; width: 28px; height: 28px; border: 3px solid var(--border-color); transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; z-index: 3; }
+    .map-pin::after { content: ''; width: 8px; height: 8px; background: var(--border-color); border-radius: 50%; }
+    .map-pin.start { background: var(--success); }
+    .map-pin.end { background: var(--error); }
+    .map-hazard { position: absolute; width: 16px; height: 16px; background: var(--warning); border: 3px solid var(--border-color); border-radius: 50%; z-index: 3; }
+    .route-step { display: flex; gap: 12px; position: relative; padding-bottom: 18px; }
+    .route-step:last-child { padding-bottom: 0; }
+    .route-step::after { content: ''; position: absolute; left: 12px; top: 28px; bottom: 2px; width: 2px; background: var(--border-color); }
+    .route-step:last-child::after { display: none; }
+    .step-marker { width: 26px; height: 26px; border: 2px solid var(--border-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface); font-size: 12px; font-weight: 700; z-index: 1; flex-shrink: 0; }
+    .step-marker.done { background: var(--success); }
+    .report-post { padding: 16px; border-bottom: 2px solid var(--bg-app); }
+    .report-post:last-child { border-bottom: none; }
+    .avatar { width: 34px; height: 34px; border: 2px solid var(--border-color); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: var(--accent); }
+    .switch { width: 36px; height: 20px; border: 2px solid var(--border-color); border-radius: 999px; background: var(--success); position: relative; flex-shrink: 0; }
+    .switch::after { content: ''; position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-color); }
+    .switch.off { background: var(--bg-app); }
+    .switch.off::after { left: 2px; right: auto; }
+    .field-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 2px solid var(--bg-app); }
+    .field-row:last-child { border-bottom: none; }
+    .input, .select { padding: 10px; border: 2px solid var(--border-color); border-radius: 4px; font-family: var(--font-sans); font-size: 13px; background: var(--surface); min-width: 220px; }
+    .drop-zone { border: 2px dashed var(--border-color); border-radius: 6px; background: var(--bg-app); padding: 32px 20px; text-align: center; }
+    .evidence-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; margin: 4px 4px 0 0; border: 2px solid var(--border-color); border-radius: 4px; background: var(--bg-app); font-size: 12px; font-weight: 600; }
+    .settings-nav-item { padding: 8px 10px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-muted); cursor: pointer; }
+    .settings-nav-item.active { color: var(--text-main); background: var(--primary); border: 2px solid var(--border-color); box-shadow: 2px 2px 0 var(--border-color); font-weight: 700; }
+
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- SIDEBAR (Linear/Developer Style) -->
+    <aside>
+      <div class="sidebar-header">
+        <i data-lucide="hexagon" style="color: var(--primary);"></i> PathSense
+      </div>
+      
+      <div class="nav-group">
+        <h3>Platform</h3>
+        <div class="nav-item active" onclick="navigate('dashboard')">
+          <div class="nav-item-left"><i data-lucide="layout-dashboard"></i> Dashboard</div>
+        </div>
+        <div class="nav-item" onclick="navigate('live-camera')">
+          <div class="nav-item-left"><i data-lucide="scan"></i> Live Camera</div>
+          <span class="badge badge-success" style="font-size: 9px; padding: 2px 4px;"><div style="width: 4px; height: 4px; background: black; border-radius: 50%; animation: pulse 2s infinite;"></div>LIVE</span>
+        </div>
+        <div class="nav-item" onclick="navigate('ai-workspace')">
+          <div class="nav-item-left"><i data-lucide="cpu"></i> AI Workspace</div>
+        </div>
+        <div class="nav-item" onclick="navigate('ask-pathsense')">
+          <div class="nav-item-left"><i data-lucide="brain-circuit"></i> Ask PathSense</div>
+        </div>
+        <div class="nav-item" onclick="navigate('route-planner')">
+          <div class="nav-item-left"><i data-lucide="map"></i> Route Planner</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <h3>Analysis</h3>
+        <div class="nav-item" onclick="navigate('reports')">
+          <div class="nav-item-left"><i data-lucide="file-text"></i> Reports</div>
+        </div>
+        <div class="nav-item" onclick="navigate('community')">
+          <div class="nav-item-left"><i data-lucide="git-pull-request"></i> Community</div>
+          <span class="text-xs font-mono">14</span>
+        </div>
+      </div>
+
+      <div class="nav-group" style="margin-top: auto; border-top: 3px solid var(--border-color);">
+        <div class="nav-item" onclick="navigate('settings')">
+          <div class="nav-item-left"><i data-lucide="settings"></i> Settings</div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-item-left"><i data-lucide="help-circle"></i> Documentation</div>
+          <i data-lucide="external-link" style="width: 12px; height: 12px;"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      
+      <!-- TOP TOOLBAR -->
+      <header>
+        <div class="breadcrumb">
+          <span>PathSense</span>
+          <i data-lucide="chevron-right" style="width: 14px; color: var(--text-muted);"></i>
+          <span class="current" id="breadcrumb-current">Dashboard</span>
+        </div>
+        <div class="toolbar-actions">
+          <div class="cmd-hint" onclick="toggleCmdPalette()">
+            <span>Search...</span> <span style="background: var(--surface); padding: 2px 4px; border: 1px solid var(--border-color); border-radius: 2px; margin-left: 8px;">Ctrl K</span>
+          </div>
+          <div style="width: 2px; height: 24px; background: var(--border-color); margin: 0 8px;"></div>
+          <button class="btn btn-icon"><i data-lucide="bell"></i></button>
+          <button class="btn btn-icon"><i data-lucide="user"></i></button>
+          <button class="btn btn-primary btn-sm"><i data-lucide="plus"></i> New Scan</button>
+        </div>
+      </header>
+
+      <!-- VIEWS -->
+      <div class="content-scroll">
+        
+        <!-- 1. DASHBOARD: Mission Control -->
+        <section id="dashboard" class="view-section active">
+          <div>
+            <h1>Mission Control</h1>
+            <p class="text-muted">System telemetry, platform health, and recent spatial analyses.</p>
+          </div>
+
+          <div class="grid-dashboard">
+            <!-- Key Metrics -->
+            <div class="card col-4">
+              <h3>Global Access Score</h3>
+              <div style="font-size: 36px; font-weight: 700; font-family: var(--font-mono); letter-spacing: -1px;">94<span style="font-size: 16px; color: var(--text-muted);">/100</span></div>
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <span class="badge badge-success"><i data-lucide="trending-up" style="width: 12px;"></i> 1.2%</span>
+                <span class="text-xs text-muted">vs last week</span>
+              </div>
+            </div>
+            
+            <div class="card col-4">
+              <h3>Inference Usage</h3>
+              <div style="font-size: 36px; font-weight: 700; font-family: var(--font-mono); letter-spacing: -1px;">14.2<span style="font-size: 16px; color: var(--text-muted);">M</span></div>
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <span class="badge badge-neutral">Tokens processed</span>
+              </div>
+            </div>
+
+            <div class="card col-4" style="background: var(--surface);">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <h3>System Health</h3>
+                <span class="badge badge-success">Operational</span>
+              </div>
+              <div class="meta-row" style="margin-top: 12px;"><span class="meta-key">Vision API Latency</span><span class="meta-val">42ms</span></div>
+              <div class="meta-row"><span class="meta-key">Reasoning Engine</span><span class="meta-val">84ms</span></div>
+              <div class="meta-row"><span class="meta-key">Active Nodes</span><span class="meta-val">1,204</span></div>
+            </div>
+
+            <!-- Complex Data Lists -->
+            <div class="card col-8">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3>Recent AI Sessions</h3>
+                <button class="btn btn-sm">View All</button>
+              </div>
+              <table class="data-table">
+                <tr><th>Location / Node</th><th>Model Used</th><th>Status</th><th>Confidence</th></tr>
+                <tr>
+                  <td class="font-medium">Transit Hub Entry C</td>
+                  <td><span class="font-mono text-xs">PS-Vision-v2</span></td>
+                  <td><span class="badge badge-success">Accessible</span></td>
+                  <td class="font-mono text-xs">99.1%</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">Library West Ramp</td>
+                  <td><span class="font-mono text-xs">PS-Vision-v2</span></td>
+                  <td><span class="badge badge-warning">Caution</span></td>
+                  <td class="font-mono text-xs">88.4%</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">5th Ave Crosswalk</td>
+                  <td><span class="font-mono text-xs">PS-Reasoning-v1</span></td>
+                  <td><span class="badge badge-error">Hazard</span></td>
+                  <td class="font-mono text-xs">96.7%</td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="card col-4" style="background: var(--warning);">
+              <h3>Live Community Alerts</h3>
+              <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;">
+                <div style="background: rgba(255,255,255,0.5); padding: 12px; border: 2px solid var(--border-color); border-radius: 6px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span class="font-semibold text-sm">Elevator Offline</span>
+                    <span class="text-xs font-mono">2m ago</span>
+                  </div>
+                  <p class="text-sm">Main St. Station. Maintenance crew on site.</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.5); padding: 12px; border: 2px solid var(--border-color); border-radius: 6px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span class="font-semibold text-sm">Construction Block</span>
+                    <span class="text-xs font-mono">14m ago</span>
+                  </div>
+                  <p class="text-sm">Temporary scaffolding blocking sidewalk at 4th & Elm.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LIVE CAMERA: Pro AI Software HUD -->
+        <section id="live-camera" class="view-section">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h1>Live Vision Pro</h1>
+              <p class="text-muted">Real-time spatial inference, geospatial tagging, and geometry extraction.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn"><i data-lucide="mic"></i> Voice Guidance: Off</button>
+              <button class="btn btn-primary"><i data-lucide="video"></i> Start Recording</button>
+            </div>
+          </div>
+
+          <div class="hud-container">
+            <!-- Main Video Feed -->
+            <div class="hud-main card" style="padding: 0;">
+              <!-- Overlay Meta Data -->
+              <div style="position: absolute; top: 16px; left: 16px; display: flex; gap: 8px; z-index: 2;">
+                <span class="badge badge-success">REC</span>
+                <span class="badge badge-neutral" style="font-family: var(--font-mono);">CAM_FRONT_LENS</span>
+              </div>
+              <div style="position: absolute; bottom: 16px; right: 16px; background: var(--surface); border: 2px solid var(--border-color); padding: 8px 12px; border-radius: 6px; z-index: 2;">
+                <div class="meta-row"><span class="meta-key">GPS</span><span class="meta-val">40.7128° N, 74.0060° W</span></div>
+                <div class="meta-row"><span class="meta-key">Heading</span><span class="meta-val">NW 315°</span></div>
+                <div class="meta-row"><span class="meta-key">Elevation</span><span class="meta-val">12m</span></div>
+              </div>
+
+              <!-- Detections -->
+              <div class="bounding-box" style="width: 300px; height: 180px; top: 30%; left: 20%;">
+                <div class="bounding-label">ADA_RAMP_COMPLIANT [99.2%]</div>
+              </div>
+              <div class="bounding-box" style="width: 120px; height: 250px; top: 20%; right: 15%; border-color: var(--warning); background: rgba(240, 201, 135, 0.1);">
+                <div class="bounding-label" style="background: var(--warning);">UNEVEN_SURFACE [87.4%]</div>
+              </div>
+            </div>
+
+            <!-- Telemetry Sidebar -->
+            <div class="hud-sidebar">
+              <div class="card" style="padding: 16px;">
+                <h3>Telemetry</h3>
+                <div class="meta-row"><span class="meta-key">Model</span><span class="meta-val">PS-Vision-v2</span></div>
+                <div class="meta-row"><span class="meta-key">FPS</span><span class="meta-val">59.8</span></div>
+                <div class="meta-row"><span class="meta-key">Latency</span><span class="meta-val">16ms</span></div>
+                <div class="meta-row"><span class="meta-key">Resolution</span><span class="meta-val">1080p</span></div>
+              </div>
+
+              <div class="card" style="padding: 16px; flex: 1;">
+                <h3>Scene Understanding</h3>
+                <div class="timeline">
+                  <div class="timeline-item done">
+                    <p class="font-semibold text-sm">Segmentation Complete</p>
+                    <p class="text-xs text-muted">Pathways isolated.</p>
+                  </div>
+                  <div class="timeline-item done">
+                    <p class="font-semibold text-sm">Geometry Extraction</p>
+                    <p class="text-xs font-mono">Slope: 4.1° | Width: 38"</p>
+                  </div>
+                  <div class="timeline-item active">
+                    <p class="font-semibold text-sm">Hazard Evaluation</p>
+                    <span class="badge badge-warning" style="margin-top: 4px;">Caution: Surface</span>
+                  </div>
+                </div>
+                
+                <div style="margin-top: auto; padding-top: 16px; border-top: 2px solid var(--bg-app);">
+                  <div style="background: var(--success); padding: 12px; border: 2px solid var(--border-color); border-radius: 6px;">
+                    <p class="font-semibold text-sm" style="display: flex; align-items: center; gap: 4px;"><i data-lucide="check-circle" style="width: 14px;"></i> Route Accessible</p>
+                    <p class="text-xs" style="margin-top: 4px;">Proceed with caution near right edge.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. AI WORKSPACE: Cursor Style -->
+        <section id="ai-workspace" class="view-section">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h1>AI Workspace</h1>
+              <p class="text-muted">Deep reasoning extraction, prompt injection, and evidence generation.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn"><i data-lucide="download"></i> Export JSON</button>
+              <button class="btn"><i data-lucide="copy"></i> Copy Trace</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--sp-3); height: calc(100vh - 160px);">
+            <!-- Context & Prompt -->
+            <div style="flex: 1; display: flex; flex-direction: column; gap: var(--sp-2);">
+              <div class="card" style="flex: 1; padding: 12px; display: flex; flex-direction: column;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 4px;">
+                  <h3 style="margin: 0;">Context Source</h3>
+                  <span class="badge badge-neutral">img_9042_v2.jpg</span>
+                </div>
+                <div style="background: #E5E7EB; border: 2px dashed var(--border-color); border-radius: 4px; flex: 1; display: flex; align-items: center; justify-content: center; position: relative;">
+                  <i data-lucide="image" style="width: 48px; height: 48px; color: var(--text-muted);"></i>
+                </div>
+              </div>
+              <div class="card" style="padding: 12px; flex-direction: row; align-items: center; gap: 12px;">
+                <i data-lucide="paperclip" style="color: var(--text-muted); cursor: pointer;"></i>
+                <input type="text" placeholder="Prompt AI to evaluate specific clearance or materials..." style="flex: 1; border: none; outline: none; font-family: var(--font-sans); font-size: 14px;">
+                <button class="btn btn-primary btn-sm"><i data-lucide="corner-down-left"></i> Run</button>
+              </div>
+            </div>
+
+            <!-- Reasoning Trace -->
+            <div class="card" style="width: 450px; display: flex; flex-direction: column; overflow: hidden; padding: 0;">
+              <div style="padding: 16px; border-bottom: 2px solid var(--border-color); background: var(--bg-app); display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="cpu" style="color: var(--primary);"></i>
+                <h2 style="margin: 0;">Reasoning Trace</h2>
+              </div>
+              <div style="padding: 24px; overflow-y: auto; flex: 1;">
+                <div class="timeline">
+                  <div class="timeline-item done">
+                    <p class="font-semibold text-sm">Image Ingestion</p>
+                    <p class="text-xs text-muted" style="margin-top: 4px;">Analyzed 1024x1024 input via Vision API.</p>
+                  </div>
+                  <div class="timeline-item done">
+                    <p class="font-semibold text-sm">Object Identification</p>
+                    <div style="display: flex; gap: 4px; margin-top: 6px;">
+                      <span class="badge badge-neutral">Handrail (x2)</span>
+                      <span class="badge badge-neutral">Tactile Paving</span>
+                      <span class="badge badge-neutral">Stairs</span>
+                    </div>
+                  </div>
+                  <div class="timeline-item done">
+                    <p class="font-semibold text-sm">Compliance Check: ADA Sec 4.8</p>
+                    <p class="text-xs font-mono" style="margin-top: 4px; background: var(--bg-app); padding: 4px; border-radius: 4px; border: 1px solid var(--border-color);">slope = arctan(rise/run) = 4.8°<br>max_allowable = 4.76°</p>
+                  </div>
+                  <div class="timeline-item active">
+                    <p class="font-semibold text-sm">Final Decision Logic</p>
+                    <div class="card" style="margin-top: 8px; padding: 12px; background: var(--surface);">
+                      <p class="font-semibold text-sm text-error" style="display: flex; align-items: center; gap: 4px;"><i data-lucide="x-circle" style="width: 14px;"></i> Non-Compliant</p>
+                      <p class="text-xs text-muted" style="margin-top: 4px;">Slope marginally exceeds standard ADA maximum. Recommend secondary evaluation.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ROUTE PLANNER: GIS Software -->
+        <section id="route-planner" class="view-section">
+           <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h1>Route Planner GIS</h1>
+              <p class="text-muted">Multi-layer geospatial mapping, accessibility routing, and environmental profiling.</p>
+            </div>
+            <div class="toolbar-actions">
+              <input type="text" placeholder="Start: Current Location" style="padding: 8px; border: 2px solid var(--border-color); border-radius: 4px; font-size: 13px; width: 200px;">
+              <i data-lucide="arrow-right" style="width: 16px;"></i>
+              <input type="text" placeholder="End: City Library" style="padding: 8px; border: 2px solid var(--border-color); border-radius: 4px; font-size: 13px; width: 200px;">
+              <button class="btn btn-primary">Generate Route</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--sp-3); height: calc(100vh - 160px);">
+            <!-- GIS Layers Panel -->
+            <div class="card" style="width: 260px; padding: 16px; overflow-y: auto;">
+              <h3>Map Layers</h3>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <input type="checkbox" checked style="width: 16px; height: 16px;"> Accessibility Scoring
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <input type="checkbox" checked style="width: 16px; height: 16px;"> Hazard Detection
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <input type="checkbox" checked style="width: 16px; height: 16px;"> Community Reports
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <input type="checkbox" style="width: 16px; height: 16px;"> Live Construction
+                </label>
+                <div style="height: 1px; background: var(--border-color); margin: 8px 0;"></div>
+                <h3>Profiles</h3>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <input type="radio" name="profile" checked style="width: 16px; height: 16px;"> Manual Wheelchair
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <input type="radio" name="profile" style="width: 16px; height: 16px;"> Power Chair
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <input type="radio" name="profile" style="width: 16px; height: 16px;"> Low Vision
+                </label>
+                <div style="height: 1px; background: var(--border-color); margin: 8px 0;"></div>
+                <h3>Route Score</h3>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div class="score-ring" style="width: 72px; height: 72px;">
+                    <svg width="72" height="72" viewBox="0 0 72 72">
+                      <circle cx="36" cy="36" r="29" fill="none" stroke="#E5E7EB" stroke-width="8"/>
+                      <circle cx="36" cy="36" r="29" fill="none" stroke="var(--success)" stroke-width="8" stroke-linecap="round" stroke-dasharray="182" stroke-dashoffset="20"/>
+                    </svg>
+                    <div class="score-ring-value"><span style="font-size: 18px;">89</span></div>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-sm">Via Road 11 crossing</p>
+                    <p class="text-xs text-muted">18 min, fully step-free</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Map Area -->
+            <div style="flex: 1; display: flex; flex-direction: column; gap: var(--sp-2);">
+              <div class="card" style="flex: 1; padding: 0; position: relative; overflow: hidden; background: #e0e7ff; background-image: repeating-linear-gradient(45deg, #cbd5e1 25%, transparent 25%, transparent 75%, #cbd5e1 75%, #cbd5e1), repeating-linear-gradient(45deg, #cbd5e1 25%, transparent 25%, transparent 75%, #cbd5e1 75%, #cbd5e1); background-position: 0 0, 10px 10px; background-size: 20px 20px;">
+                <svg style="position: absolute; inset: 8% 10%; width: 80%; height: 72%; z-index: 1;" viewBox="0 0 300 220" preserveAspectRatio="none">
+                  <path d="M20 190 Q 90 190 120 130 T 240 30" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 16"/>
+                  <path d="M20 190 Q 78 174 110 130 T 218 42" fill="none" stroke="var(--success)" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <div class="map-pin start" style="left: 10%; bottom: 12%;"></div>
+                <div class="map-pin end" style="right: 18%; top: 16%;"></div>
+                <div class="map-hazard" style="left: 43%; top: 47%;"></div>
+                <div class="map-hazard" style="right: 28%; top: 32%;"></div>
+                <div style="position: absolute; top: 16px; left: 16px; background: var(--surface); padding: 12px; border: 2px solid var(--border-color); border-radius: 6px; box-shadow: var(--shadow); z-index: 4; width: 230px;">
+                  <h3 style="margin-bottom: 8px;">AI Route Recommendation</h3>
+                  <p class="text-sm">Avoids construction and both reported hazards. Adds 4 minutes over shortest path.</p>
+                  <button class="btn btn-primary btn-sm" style="margin-top: 12px; width: 100%;">Start Navigation</button>
+                </div>
+              </div>
+              <!-- Elevation Profile -->
+              <div class="card" style="height: 120px; padding: 12px;">
+                <h3 style="margin-bottom: 8px;">Elevation & Friction Profile</h3>
+                <div style="width: 100%; height: 60px; background: var(--bg-app); border: 1px dashed var(--border-color); position: relative;">
+                  <svg width="100%" height="100%" preserveAspectRatio="none">
+                    <polyline points="0,50 100,40 200,45 300,10 400,15 500,50 600,50" style="fill:none;stroke:var(--primary);stroke-width:2" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Turn-by-turn -->
+            <div class="card" style="width: 310px; padding: 16px; overflow-y: auto;">
+              <h3>Turn-by-turn</h3>
+              <div class="route-step"><div class="step-marker done"><i data-lucide="check" style="width: 12px;"></i></div><div><p class="font-semibold text-sm">Head north on Banani Rd 11</p><p class="text-xs text-muted">Step-free sidewalk, 4 min</p></div></div>
+              <div class="route-step"><div class="step-marker">2</div><div><p class="font-semibold text-sm">Cross at signaled junction</p><p class="text-xs text-muted">Audible signal available</p></div></div>
+              <div class="route-step"><div class="step-marker">3</div><div><p class="font-semibold text-sm">Continue on Gulshan Ave</p><p class="text-xs text-muted">Avoids construction zone</p></div></div>
+              <div class="route-step"><div class="step-marker">4</div><div><p class="font-semibold text-sm">Arrive at North entrance</p><p class="text-xs text-muted">Ramp + elevator on-site</p></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. COMMUNITY: GitHub Issues Style -->
+        <section id="community" class="view-section">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h1>Community Intelligence</h1>
+              <p class="text-muted">Crowdsourced geospatial hazard reporting, AI summaries, and verification status.</p>
+            </div>
+            <button class="btn btn-primary"><i data-lucide="plus"></i> New Report</button>
+          </div>
+
+          <div class="grid-dashboard">
+            <div class="card col-8" style="padding: 0;">
+              <div style="padding: 16px; border-bottom: 2px solid var(--border-color); display: flex; gap: 16px; background: var(--bg-app);">
+                <button class="btn btn-sm" style="background: transparent; border: none; box-shadow: none;"><i data-lucide="circle-dot"></i> 14 Open</button>
+                <button class="btn btn-sm" style="background: transparent; border: none; box-shadow: none; color: var(--text-muted);"><i data-lucide="check"></i> 1,402 Verified</button>
+                <button class="btn btn-sm" style="background: transparent; border: none; box-shadow: none; color: var(--text-muted);"><i data-lucide="clock"></i> 3 Pending</button>
+              </div>
+              <div class="report-post">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                  <div style="display: flex; gap: 10px;">
+                    <div class="avatar">MH</div>
+                    <div>
+                      <p class="font-semibold text-sm">Broken elevator</p>
+                      <p class="text-xs text-muted">Maruf H. / Gulshan Metro Station / 2h ago</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-error">High severity</span>
+                </div>
+                <p class="text-sm text-muted" style="margin-top: 10px;">The station elevator has been out of service since this morning. Only stair access to the platform right now.</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                  <span class="badge badge-warning">3 confirmations</span>
+                  <span class="text-xs text-muted">AI summary: matches 2 prior reports this week</span>
+                </div>
+              </div>
+              <div class="report-post">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                  <div style="display: flex; gap: 10px;">
+                    <div class="avatar" style="background: var(--success);">SA</div>
+                    <div>
+                      <p class="font-semibold text-sm">New ramp installed</p>
+                      <p class="text-xs text-muted">Shreya A. / City Library / 6h ago</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-success">Verified</span>
+                </div>
+                <p class="text-sm text-muted" style="margin-top: 10px;">The side entrance now has a proper ramp with handrails. Score updated after cross-verification.</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                  <span class="badge badge-neutral">5 confirmations</span>
+                  <span class="text-xs text-muted">AI summary: score updated +12 pts</span>
+                </div>
+              </div>
+              <div class="report-post">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                  <div style="display: flex; gap: 10px;">
+                    <div class="avatar" style="background: var(--warning);">TR</div>
+                    <div>
+                      <p class="font-semibold text-sm">Uneven pavement</p>
+                      <p class="text-xs text-muted">Tanvir R. / Dhanmondi Lake Path / 1d ago</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-warning">Pending review</span>
+                </div>
+                <p class="text-sm text-muted" style="margin-top: 10px;">Cracked tiles along the east path near the second bridge, tricky for wheels.</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                  <span class="badge badge-neutral">1 confirmation</span>
+                  <span class="text-xs text-muted">AI summary: awaiting second verification</span>
+                </div>
+              </div>
+            </div>
+            <div class="card col-4">
+              <h3>Verification Status</h3>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span class="text-sm">Verified</span><span class="font-mono text-sm font-semibold">68%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 68%; background: var(--success);"></div></div>
+              <div style="display: flex; justify-content: space-between; margin: 16px 0 6px;"><span class="text-sm">Pending</span><span class="font-mono text-sm font-semibold">24%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 24%; background: var(--warning);"></div></div>
+              <div style="display: flex; justify-content: space-between; margin: 16px 0 6px;"><span class="text-sm">Disputed</span><span class="font-mono text-sm font-semibold">8%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 8%; background: var(--error);"></div></div>
+              <div style="margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--bg-app);">
+                <h3>Today</h3>
+                <div class="meta-row"><span class="meta-key">Reports</span><span class="meta-val">12</span></div>
+                <div class="meta-row"><span class="meta-key">AI verified</span><span class="meta-val">9</span></div>
+                <div class="meta-row"><span class="meta-key">Needs review</span><span class="meta-val">3</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. ASK PATHSENSE -->
+        <section id="ask-pathsense" class="view-section">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h1>Ask PathSense</h1>
+              <p class="text-muted">Focused accessibility reasoning for a specific entrance, route, or image.</p>
+            </div>
+            <button class="btn"><i data-lucide="history"></i> View Evidence Log</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1.15fr; gap: var(--sp-3); min-height: calc(100vh - 170px);">
+            <div style="display: flex; flex-direction: column; gap: var(--sp-3);">
+              <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                  <h3 style="margin: 0;">Image Source</h3>
+                  <span class="badge badge-neutral">4.2 MB</span>
+                </div>
+                <div class="drop-zone">
+                  <i data-lucide="image" style="width: 32px; height: 32px; color: var(--text-muted);"></i>
+                  <p class="font-semibold text-sm" style="margin-top: 8px;">City Library - East entrance.jpg</p>
+                  <p class="text-xs text-muted">Uploaded for accessibility analysis</p>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Question</h3>
+                <textarea class="input" style="width: 100%; min-height: 100px; resize: vertical;" placeholder="Can I take a wheelchair through this entrance safely?">Can I take a wheelchair through this entrance safely?</textarea>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 12px;"><i data-lucide="sparkles"></i> Ask PathSense</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="margin: 0;">AI Reasoning</h3>
+                <span class="badge badge-error">Not Recommended</span>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item done">
+                  <p class="font-semibold text-sm">Entrance Geometry Detected</p>
+                  <p class="text-xs text-muted">3 concrete steps, no visible ramp or lift alternative at this entrance.</p>
+                </div>
+                <div class="timeline-item done">
+                  <p class="font-semibold text-sm">Threshold Check</p>
+                  <p class="text-xs text-muted">Step height around 18cm exceeds safe unassisted wheelchair threshold.</p>
+                </div>
+                <div class="timeline-item done">
+                  <p class="font-semibold text-sm">Community Cross-check</p>
+                  <p class="text-xs text-muted">2 recent reports confirm no ramp has been added on this side.</p>
+                </div>
+                <div class="timeline-item active">
+                  <p class="font-semibold text-sm">Alternative Path Selected</p>
+                  <p class="text-xs text-muted">North entrance has a 92 score and a fully step-free route.</p>
+                </div>
+              </div>
+
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--bg-app);">
+                <h3>Accessibility Decision</h3>
+                <div style="background: var(--error); border: 2px solid var(--border-color); border-radius: 6px; padding: 14px;">
+                  <p class="font-semibold text-sm">Avoid this entrance</p>
+                  <p class="text-sm" style="margin-top: 4px;">Use the North entrance instead. It is step-free and has a 92 accessibility score.</p>
+                </div>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <h3>Supporting Evidence</h3>
+                <span class="evidence-chip"><i data-lucide="image" style="width: 12px;"></i> Frame 00:03</span>
+                <span class="evidence-chip"><i data-lucide="git-pull-request" style="width: 12px;"></i> 2 community reports</span>
+                <span class="evidence-chip"><i data-lucide="map" style="width: 12px;"></i> Map data</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. SETTINGS -->
+        <section id="settings" class="view-section">
+          <div>
+            <h1>Workspace Settings</h1>
+            <p class="text-muted">Manage your profile, preferences, models, and platform status.</p>
+          </div>
+
+          <div style="display: flex; gap: var(--sp-4);">
+            <div style="width: 200px; display: flex; flex-direction: column; gap: 4px;">
+              <div class="settings-nav-item active">Profile</div>
+              <div class="settings-nav-item">Accessibility</div>
+              <div class="settings-nav-item">Navigation</div>
+              <div class="settings-nav-item">Notifications</div>
+              <div class="settings-nav-item">AI Models</div>
+              <div class="settings-nav-item">API Status</div>
+            </div>
+            
+            <div style="flex: 1; display: flex; flex-direction: column; gap: var(--sp-3);">
+              <div class="card">
+                <h2>Profile</h2>
+                <div class="field-row"><div><p class="font-semibold text-sm">Name</p><p class="text-xs text-muted">Displayed on your reports</p></div><input class="input" value="Rubai"></div>
+                <div class="field-row"><div><p class="font-semibold text-sm">Email</p><p class="text-xs text-muted">Used for report delivery</p></div><input class="input" value="rubai@bracu.ac.bd"></div>
+                <div class="field-row"><div><p class="font-semibold text-sm">Home location</p><p class="text-xs text-muted">Used to prioritize nearby alerts</p></div><input class="input" value="Dhaka, Bangladesh"></div>
+              </div>
+
+              <div class="card">
+                <h2>Accessibility Preferences</h2>
+                <div class="field-row"><div><p class="font-semibold text-sm">Mobility device</p><p class="text-xs text-muted">Tunes detection thresholds for you</p></div><select class="select"><option>Wheelchair</option><option>Cane</option><option>Walker</option><option>None</option></select></div>
+                <div class="field-row"><div><p class="font-semibold text-sm">Avoid stairs</p><p class="text-xs text-muted">Route planner excludes stair-only paths</p></div><div class="switch"></div></div>
+                <div class="field-row"><div><p class="font-semibold text-sm">Prioritize well-lit routes</p><p class="text-xs text-muted">Adds small detours after dark</p></div><div class="switch"></div></div>
+                <div class="field-row"><div><p class="font-semibold text-sm">Voice guidance</p><p class="text-xs text-muted">Spoken turn-by-turn during live analysis</p></div><div class="switch"></div></div>
+              </div>
+
+              <div class="card">
+                <h2>AI Model Configuration</h2>
+                <p class="text-sm text-muted" style="margin-bottom: 16px;">Select the default models for vision inference and reasoning.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <div>
+                    <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Vision Model</label>
+                    <select style="width: 100%; max-width: 400px; padding: 10px; border: 2px solid var(--border-color); border-radius: 4px; font-family: var(--font-sans); font-size: 13px;">
+                      <option>PathSense Vision v2 (Default)</option>
+                      <option>PathSense Vision v1 (Legacy)</option>
+                      <option>GPT-4o (External)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Confidence Threshold</label>
+                    <input type="range" min="0" max="100" value="85" style="width: 100%; max-width: 400px;">
+                    <div class="text-xs text-muted" style="margin-top: 4px;">Current: 85%</div>
+                  </div>
+                  <div>
+                    <button class="btn btn-primary">Save Changes</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <h2 style="margin: 0;">API Status</h2>
+                  <span class="badge badge-success">All Systems Operational</span>
+                </div>
+                <div class="meta-row" style="margin-top: 12px;"><span class="meta-key">Vision model</span><span class="meta-val">142ms avg</span></div>
+                <div class="meta-row"><span class="meta-key">Maps & routing</span><span class="meta-val">98ms avg</span></div>
+                <div class="meta-row"><span class="meta-key">Community sync</span><span class="meta-val">2m ago</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. REPORTS -->
+        <section id="reports" class="view-section">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h1>Enterprise Reports</h1>
+              <p class="text-muted">Generate compliance documentation, risk analysis, and route recommendations.</p>
+            </div>
+            <button class="btn btn-primary"><i data-lucide="download"></i> Download PDF</button>
+          </div>
+
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 18px; border-bottom: 2px solid var(--border-color); margin-bottom: 20px;">
+              <div>
+                <h2 style="font-size: 20px;">City Library - North Entrance</h2>
+                <p class="text-sm text-muted">Analyzed Jul 6, 2026, 3:42 PM / 6 Kemal Ataturk Ave, Dhaka</p>
+              </div>
+              <span class="badge badge-success"><i data-lucide="check"></i> Accessible</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 220px 1fr; gap: var(--sp-4); align-items: center;">
+              <div style="display: flex; flex-direction: column; align-items: center;">
+                <div class="score-ring">
+                  <svg width="120" height="120" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="#E5E7EB" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="var(--success)" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="26"/>
+                  </svg>
+                  <div class="score-ring-value"><span>92</span><span>Score</span></div>
+                </div>
+                <p class="text-xs text-muted" style="margin-top: 8px;">96% model confidence</p>
+              </div>
+              <div>
+                <h3>AI Summary</h3>
+                <p class="text-sm">The north entrance provides a level-access ramp with handrails on both sides and a working elevator to all floors. Surface conditions are even and well-lit. One minor hazard was identified: a temporary sign partially blocks the ramp's left rail during peak hours.</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+                  <span class="badge badge-neutral">Wheelchair Friendly</span>
+                  <span class="badge badge-neutral">Step-free</span>
+                  <span class="badge badge-neutral">Well-lit</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="height: 2px; background: var(--bg-app); margin: 24px 0;"></div>
+
+            <div class="grid-dashboard">
+              <div class="col-6">
+                <h3>Detected Objects</h3>
+                <div class="meta-row"><span class="meta-key">Ramp with handrails</span><span class="meta-val">96%</span></div>
+                <div class="meta-row"><span class="meta-key">Elevator, all floors</span><span class="meta-val">94%</span></div>
+                <div class="meta-row"><span class="meta-key">Sign blocking rail</span><span class="meta-val">71%</span></div>
+              </div>
+              <div class="col-6">
+                <h3>Risk Analysis</h3>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <div class="risk-item"><div class="risk-sev" style="background: var(--warning);"></div><div><p class="font-semibold text-sm">Low risk</p><p class="text-xs text-muted">Temporary obstruction, easily avoidable</p></div></div>
+                  <div class="risk-item"><div class="risk-sev" style="background: var(--success);"></div><div><p class="font-semibold text-sm">Surface condition</p><p class="text-xs text-muted">Even, non-slip, well-maintained</p></div></div>
+                </div>
+              </div>
+              <div class="card col-6" style="background: var(--bg-app); box-shadow: none;">
+                <h3>Recommended Entrance</h3>
+                <p class="text-sm text-muted">North entrance. Avoid the East entrance, which has 3 unramped steps.</p>
+              </div>
+              <div class="card col-6" style="background: var(--bg-app); box-shadow: none;">
+                <h3>Suggested Route</h3>
+                <p class="text-sm text-muted" style="margin-bottom: 10px;">From Gulshan Ave via the pedestrian crossing at Road 11: fully step-free, 6 min walk.</p>
+                <button class="btn btn-sm" onclick="navigate('route-planner', 'Route Planner')">Open in Route Planner</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- COMMAND PALETTE MODAL -->
+  <div id="command-palette">
+    <div class="cmd-modal">
+      <div style="display: flex; align-items: center; padding: 0 16px; border-bottom: 2px solid var(--border-color);">
+        <i data-lucide="search" style="color: var(--text-muted);"></i>
+        <input type="text" class="cmd-input" placeholder="Search locations, run analysis, or jump to..." style="border: none;">
+        <div class="cmd-hint" style="font-size: 10px;">ESC</div>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd-item" onclick="navigate('live-camera'); toggleCmdPalette();"><i data-lucide="scan"></i> Jump to Live Camera</div>
+        <div class="cmd-item" onclick="navigate('ask-pathsense'); toggleCmdPalette();"><i data-lucide="brain-circuit"></i> Ask PathSense</div>
+        <div class="cmd-item" onclick="navigate('route-planner'); toggleCmdPalette();"><i data-lucide="map"></i> Plan Route: Downtown</div>
+        <div class="cmd-item" onclick="navigate('reports'); toggleCmdPalette();"><i data-lucide="file-text"></i> Export Latest Compliance Report</div>
+        <div class="cmd-item" onclick="navigate('settings'); toggleCmdPalette();"><i data-lucide="key"></i> Manage API Keys</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    // Navigation Logic
+    function navigate(viewId, label) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      const targetView = document.getElementById(viewId);
+      if(targetView) targetView.classList.add('active');
+
+      const navTarget = Array.from(document.querySelectorAll('aside .nav-item')).find(el => {
+        const handler = el.getAttribute('onclick') || '';
+        return handler.includes(`'${viewId}'`) || handler.includes(`"${viewId}"`);
+      });
+      if(navTarget) {
+        navTarget.classList.add('active');
+        const textElement = navTarget.querySelector('.nav-item-left') || navTarget;
+        label = label || textElement.innerText.trim();
+      }
+      document.getElementById('breadcrumb-current').innerText = label || viewId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Command Palette Logic
+    const cmdPalette = document.getElementById('command-palette');
+    
+    function toggleCmdPalette() {
+      if (cmdPalette.classList.contains('open')) {
+        cmdPalette.classList.remove('open');
+      } else {
+        cmdPalette.classList.add('open');
+        setTimeout(() => document.querySelector('.cmd-input').focus(), 50);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      // Ctrl/Cmd + K
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        toggleCmdPalette();
+      }
+      // ESC to close
+      if (e.key === 'Escape' && cmdPalette.classList.contains('open')) {
+        toggleCmdPalette();
+      }
+    });
+
+    // Close modal when clicking outside
+    cmdPalette.addEventListener('click', (e) => {
+      if (e.target === cmdPalette) toggleCmdPalette();
+    });
+  </script>
+</body>
+</html>

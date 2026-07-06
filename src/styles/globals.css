@@ -1,0 +1,450 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --bg-app: #f4f5f8;
+  --surface: #ffffff;
+  --pathsense-primary: #9486c4;
+  --pathsense-accent: #89c4e1;
+  --success: #a3c9a8;
+  --warning: #f0c987;
+  --error: #d98c8c;
+  --text-main: #111827;
+  --text-muted: #6b7280;
+  --border-color: #000000;
+  --border-width: 3px;
+  --shadow: 4px 4px 0px var(--border-color);
+  --shadow-hover: 2px 2px 0px var(--border-color);
+  --shadow-pressed: 0px 0px 0px var(--border-color);
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-6: 48px;
+  --font-sans: "Inter";
+  --font-mono: "JetBrains Mono";
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  overflow: hidden;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  margin-bottom: 4px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pathsense-app-container {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+}
+
+.pathsense-sidebar {
+  z-index: 10;
+  display: flex;
+  width: 260px;
+  flex-shrink: 0;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: var(--border-width) solid var(--border-color);
+}
+
+.pathsense-sidebar-header {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2);
+  border-bottom: var(--border-width) solid var(--border-color);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pathsense-nav-group {
+  padding: var(--sp-2) var(--sp-1);
+}
+
+.pathsense-nav-group-bottom {
+  margin-top: auto;
+  border-top: 3px solid var(--border-color);
+}
+
+.pathsense-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  padding: 8px var(--sp-1);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 100ms ease;
+}
+
+.pathsense-nav-item:hover {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+}
+
+.pathsense-nav-item-active {
+  transform: translateX(4px);
+  border: 2px solid var(--border-color);
+  background-color: var(--pathsense-primary);
+  color: var(--surface);
+  font-weight: 600;
+  box-shadow: 2px 2px 0px var(--border-color);
+}
+
+.pathsense-nav-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pathsense-main {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pathsense-topbar {
+  display: flex;
+  height: 56px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--sp-3);
+  border-bottom: var(--border-width) solid var(--border-color);
+  background: var(--surface);
+}
+
+.pathsense-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pathsense-breadcrumb-current {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.pathsense-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.pathsense-cmd-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 2px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-app);
+  color: var(--text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pathsense-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-main);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all 100ms ease;
+}
+
+.pathsense-btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.pathsense-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: var(--shadow-pressed);
+}
+
+.pathsense-btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.pathsense-btn-icon {
+  padding: 6px;
+}
+
+.pathsense-btn-primary {
+  background: var(--pathsense-primary);
+}
+
+.pathsense-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 2px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.pathsense-badge-success {
+  background: var(--success);
+}
+
+.pathsense-text-xs {
+  font-size: 11px;
+}
+
+.pathsense-font-mono {
+  font-family: var(--font-mono), monospace;
+}
+
+.pathsense-content-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-3);
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+
+.pathsense-placeholder {
+  min-height: calc(100vh - 120px);
+}
+
+.pathsense-command-palette {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
+  background: rgb(0 0 0 / 20%);
+  backdrop-filter: blur(2px);
+}
+
+.pathsense-cmd-modal {
+  width: 600px;
+  overflow: hidden;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 8px 8px 0px var(--border-color);
+}
+
+.pathsense-cmd-input {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-bottom: 2px solid var(--border-color);
+  outline: none;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 16px;
+}
+
+.pathsense-cmd-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.pathsense-cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pathsense-cmd-item:hover {
+  background: var(--bg-app);
+}
+
+.pathsense-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 50;
+  width: 220px;
+  padding: 8px;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.pathsense-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pathsense-menu-item:hover {
+  background: var(--bg-app);
+  color: var(--text-main);
+}
+
+@media (max-width: 900px) {
+  .pathsense-sidebar {
+    width: 220px;
+  }
+
+  .pathsense-topbar {
+    padding: 0 var(--sp-2);
+  }
+
+  .pathsense-toolbar-actions {
+    gap: var(--sp-1);
+  }
+}
