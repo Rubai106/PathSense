@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     # Logging
     log_level: str = Field(default="INFO", description="Logging level")
 
+    # Fireworks AI
+    fireworks_api_key: str = Field(default="", description="Fireworks AI API key")
+    fireworks_model: str = Field(default="fireworks/vision-qa-vlm-7b", description="Fireworks AI model")
+    fireworks_timeout: int = Field(default=30, description="Fireworks AI request timeout in seconds")
+    fireworks_max_retries: int = Field(default=3, description="Fireworks AI max retry attempts")
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, v: str | List[str]) -> List[str]:
