@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
 import { usePlanRoute } from "@/hooks/use-api";
@@ -134,6 +135,7 @@ function LayerPanel() {
 function MapContainer({ selectedRoute }: { selectedRoute?: PlannedRoute }) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markersRef = useRef<mapboxgl.Marker[]>([]);
 
   useEffect(() => {
     if (!mapContainerRef.current) return;
@@ -147,7 +149,11 @@ function MapContainer({ selectedRoute }: { selectedRoute?: PlannedRoute }) {
 
     mapRef.current = map;
 
-    return () => map.remove();
+    return () => {
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current = [];
+      map.remove();
+    };
   }, []);
 
   useEffect(() => {
@@ -155,14 +161,20 @@ function MapContainer({ selectedRoute }: { selectedRoute?: PlannedRoute }) {
     if (!map) return;
 
     const updateMap = () => {
+      // Remove existing markers
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current = [];
+
       // Add start and end markers
-      new mapboxgl.Marker({ color: "#10b981" })
+      const startMarker = new mapboxgl.Marker({ color: "#10b981" })
         .setLngLat([-73.98513, 40.758092])
         .addTo(map);
+      markersRef.current.push(startMarker);
 
-      new mapboxgl.Marker({ color: "#3b82f6" })
+      const endMarker = new mapboxgl.Marker({ color: "#3b82f6" })
         .setLngLat([-73.980096, 40.752726])
         .addTo(map);
+      markersRef.current.push(endMarker);
 
       if (selectedRoute) {
         // Add route line
@@ -200,7 +212,7 @@ function MapContainer({ selectedRoute }: { selectedRoute?: PlannedRoute }) {
 
         // Add hazard markers
         selectedRoute.hazards.forEach((hazard) => {
-          new mapboxgl.Marker({
+          const hazardMarker = new mapboxgl.Marker({
             color: hazard.severity === "high" ? "#ef4444" : "#f59e0b",
           })
             .setLngLat(hazard.location)
@@ -211,6 +223,7 @@ function MapContainer({ selectedRoute }: { selectedRoute?: PlannedRoute }) {
               `)
             )
             .addTo(map);
+          markersRef.current.push(hazardMarker);
         });
       }
     };
