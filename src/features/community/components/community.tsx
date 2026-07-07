@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowUp,
   Check,
@@ -16,6 +18,7 @@ import {
   communityReports,
   verificationStats,
 } from "@/features/community/data/community-data";
+import { useCommunity } from "@/hooks/use-api";
 
 function CommunityHeader() {
   return (
@@ -169,9 +172,73 @@ function VerificationPanel() {
 }
 
 export function Community() {
+  const { data, isLoading, error } = useCommunity();
+
+  if (isLoading) {
+    return (
+      <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
+        <CommunityHeader />
+        <div className="pathsense-dashboard-grid">
+          <DashboardCard className="pathsense-col-8" style={{ padding: 0 }}>
+            <CommunityToolbar />
+            <div style={{ padding: "var(--sp-4)", textAlign: "center" }}>
+              Loading community data...
+            </div>
+          </DashboardCard>
+          <VerificationPanel />
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
+        <CommunityHeader />
+        <div className="pathsense-dashboard-grid">
+          <DashboardCard className="pathsense-col-8" style={{ padding: 0 }}>
+            <CommunityToolbar />
+            <div
+              style={{
+                padding: "var(--sp-4)",
+                textAlign: "center",
+                color: "var(--error)",
+              }}
+            >
+              Error loading community data: {error.message}
+            </div>
+          </DashboardCard>
+          <VerificationPanel />
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
       <CommunityHeader />
+      {data && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+          <DashboardCard>
+            <p className="pathsense-text-xs pathsense-text-muted">Total Members</p>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: 24, fontWeight: 700 }}>
+              {data.total_members}
+            </p>
+          </DashboardCard>
+          <DashboardCard>
+            <p className="pathsense-text-xs pathsense-text-muted">Active Reports</p>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: 24, fontWeight: 700 }}>
+              {data.active_reports}
+            </p>
+          </DashboardCard>
+          <DashboardCard>
+            <p className="pathsense-text-xs pathsense-text-muted">Verified Reports</p>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: 24, fontWeight: 700 }}>
+              {data.verified_reports}
+            </p>
+          </DashboardCard>
+        </div>
+      )}
       <div className="pathsense-dashboard-grid">
         <DashboardCard className="pathsense-col-8" style={{ padding: 0 }}>
           <CommunityToolbar />

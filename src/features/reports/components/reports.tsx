@@ -1,3 +1,5 @@
+"use client";
+
 import { Check, Download, Share2 } from "lucide-react";
 
 import { DashboardBadge } from "@/features/dashboard/components/dashboard-badge";
@@ -8,6 +10,7 @@ import {
   reportStats,
   reportTimeline,
 } from "@/features/reports/data/reports-data";
+import { useReports } from "@/hooks/use-api";
 
 function ScoreRing() {
   return (
@@ -40,6 +43,68 @@ function ScoreRing() {
 }
 
 export function Reports() {
+  const { data, isLoading, error } = useReports();
+
+  if (isLoading) {
+    return (
+      <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <div>
+            <h1>Enterprise Reports</h1>
+            <p className="pathsense-text-muted">
+              Generate compliance documentation, risk analysis, and route recommendations.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button className="pathsense-btn pathsense-btn-primary" type="button">
+              <Download size={16} />
+              Download PDF
+            </button>
+            <button className="pathsense-btn" type="button">
+              <Share2 size={16} />
+              Share Report
+            </button>
+          </div>
+        </div>
+        <DashboardCard>
+          <div style={{ padding: "var(--sp-4)", textAlign: "center" }}>
+            Loading reports...
+          </div>
+        </DashboardCard>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <div>
+            <h1>Enterprise Reports</h1>
+            <p className="pathsense-text-muted">
+              Generate compliance documentation, risk analysis, and route recommendations.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button className="pathsense-btn pathsense-btn-primary" type="button">
+              <Download size={16} />
+              Download PDF
+            </button>
+            <button className="pathsense-btn" type="button">
+              <Share2 size={16} />
+              Share Report
+            </button>
+          </div>
+        </div>
+        <DashboardCard>
+          <div style={{ padding: "var(--sp-4)", textAlign: "center", color: "var(--error)" }}>
+            Error loading reports: {error.message}
+          </div>
+        </DashboardCard>
+      </section>
+    );
+  }
+
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
@@ -60,6 +125,49 @@ export function Reports() {
           </button>
         </div>
       </div>
+
+      {data?.reports.map((reportItem) => (
+        <DashboardCard key={reportItem.id}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              marginBottom: 20,
+              paddingBottom: 18,
+              borderBottom: "2px solid var(--border-color)",
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 20 }}>{reportItem.hazard_type}</h2>
+              <p className="pathsense-text-sm pathsense-text-muted">
+                {reportItem.created_at}
+              </p>
+            </div>
+            <DashboardBadge
+              tone={
+                reportItem.severity === "high"
+                  ? "error"
+                  : reportItem.severity === "medium"
+                  ? "warning"
+                  : "success"
+              }
+            >
+              {reportItem.status}
+            </DashboardBadge>
+          </div>
+          <p className="pathsense-text-sm">{reportItem.description}</p>
+          <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
+            <DashboardBadge>Upvotes: {reportItem.upvotes}</DashboardBadge>
+            {reportItem.verified && (
+              <DashboardBadge tone="success">
+                <Check size={14} />
+                Verified
+              </DashboardBadge>
+            )}
+          </div>
+        </DashboardCard>
+      ))}
 
       <DashboardCard>
         <div

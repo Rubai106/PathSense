@@ -1,7 +1,21 @@
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
 import { communityAlerts } from "@/features/dashboard/data/dashboard-data";
 
-export function CommunityAlerts() {
+interface CommunityAlertsProps {
+  isLoading?: boolean;
+}
+
+export function CommunityAlerts({ isLoading }: CommunityAlertsProps) {
+  if (isLoading) {
+    return (
+      <DashboardCard className="pathsense-col-4" style={{ background: "var(--warning)" }}>
+        <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span className="pathsense-text-muted">Loading...</span>
+        </div>
+      </DashboardCard>
+    );
+  }
+
   return (
     <DashboardCard className="pathsense-col-4" style={{ background: "var(--warning)" }}>
       <h3>Live Community Alerts</h3>

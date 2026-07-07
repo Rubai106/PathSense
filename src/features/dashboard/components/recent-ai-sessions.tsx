@@ -3,7 +3,21 @@ import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
 import { QuickActions } from "@/features/dashboard/components/quick-actions";
 import { recentAiSessions } from "@/features/dashboard/data/dashboard-data";
 
-export function RecentAISessions() {
+interface RecentAISessionsProps {
+  isLoading?: boolean;
+}
+
+export function RecentAISessions({ isLoading }: RecentAISessionsProps) {
+  if (isLoading) {
+    return (
+      <DashboardCard className="pathsense-col-8">
+        <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span className="pathsense-text-muted">Loading...</span>
+        </div>
+      </DashboardCard>
+    );
+  }
+
   return (
     <DashboardCard className="pathsense-col-8">
       <div

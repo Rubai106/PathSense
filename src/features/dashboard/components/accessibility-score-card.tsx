@@ -3,9 +3,34 @@ import { TrendingUp } from "lucide-react";
 import { DashboardBadge } from "@/features/dashboard/components/dashboard-badge";
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
 import { dashboardMetrics } from "@/features/dashboard/data/dashboard-data";
+import type { DashboardMetrics } from "@/types/api";
 
-export function AccessibilityScoreCard() {
-  const metric = dashboardMetrics.accessibilityScore;
+interface AccessibilityScoreCardProps {
+  data?: DashboardMetrics;
+  isLoading?: boolean;
+}
+
+export function AccessibilityScoreCard({ data, isLoading }: AccessibilityScoreCardProps) {
+  if (isLoading) {
+    return (
+      <DashboardCard className="pathsense-col-4">
+        <div style={{ height: 100, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span className="pathsense-text-muted">Loading...</span>
+        </div>
+      </DashboardCard>
+    );
+  }
+
+  // Use API data if available, otherwise fall back to mock data
+  const metric = data
+    ? {
+        label: "Global Access Score",
+        value: data.average_accessibility_score.toString(),
+        suffix: "/100",
+        delta: "1.2%",
+        deltaLabel: "vs last week",
+      }
+    : dashboardMetrics.accessibilityScore;
 
   return (
     <DashboardCard className="pathsense-col-4">

@@ -80,7 +80,7 @@ class AccessibilityAnalysisResult(BaseModel):
                         "description": "Sturdy handrail on both sides of ramp",
                     }
                 ],
-                reasoning": [
+                "reasoning": [
                     "Detected wheelchair ramp with appropriate slope",
                     "Handrails present on both sides",
                     "Surface appears smooth and well-maintained",

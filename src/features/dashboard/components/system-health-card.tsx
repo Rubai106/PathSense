@@ -2,7 +2,21 @@ import { DashboardBadge } from "@/features/dashboard/components/dashboard-badge"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
 import { systemHealth } from "@/features/dashboard/data/dashboard-data";
 
-export function SystemHealthCard() {
+interface SystemHealthCardProps {
+  isLoading?: boolean;
+}
+
+export function SystemHealthCard({ isLoading }: SystemHealthCardProps) {
+  if (isLoading) {
+    return (
+      <DashboardCard className="pathsense-col-4">
+        <div style={{ height: 100, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span className="pathsense-text-muted">Loading...</span>
+        </div>
+      </DashboardCard>
+    );
+  }
+
   return (
     <DashboardCard className="pathsense-col-4">
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>

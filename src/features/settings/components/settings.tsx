@@ -1,3 +1,5 @@
+"use client";
+
 import { CheckCircle } from "lucide-react";
 
 import { DashboardBadge } from "@/features/dashboard/components/dashboard-badge";
@@ -8,6 +10,7 @@ import {
   settingsSections,
   type SettingsField,
 } from "@/features/settings/data/settings-data";
+import { useSettings } from "@/hooks/use-api";
 
 function SettingsControl({ field }: { field: SettingsField }) {
   if (field.control === "switch") {
@@ -60,6 +63,72 @@ function SettingsSectionCard({ section }: { section: (typeof settingsSections)[n
 }
 
 export function Settings() {
+  const { data, isLoading, error } = useSettings();
+
+  if (isLoading) {
+    return (
+      <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
+        <div>
+          <h1>Workspace Settings</h1>
+          <p className="pathsense-text-muted">
+            Manage your profile, preferences, models, and platform status.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "var(--sp-4)" }}>
+          <div style={{ display: "flex", width: 200, flexDirection: "column", gap: 4 }}>
+            {settingsNavItems.map((item) => (
+              <div className={`settings-nav-item ${item.active ? "active" : ""}`} key={item.label}>
+                {item.label}
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", flex: 1, flexDirection: "column", gap: "var(--sp-3)" }}>
+            <DashboardCard>
+              <div style={{ padding: "var(--sp-4)", textAlign: "center" }}>
+                Loading settings...
+              </div>
+            </DashboardCard>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
+        <div>
+          <h1>Workspace Settings</h1>
+          <p className="pathsense-text-muted">
+            Manage your profile, preferences, models, and platform status.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "var(--sp-4)" }}>
+          <div style={{ display: "flex", width: 200, flexDirection: "column", gap: 4 }}>
+            {settingsNavItems.map((item) => (
+              <div className={`settings-nav-item ${item.active ? "active" : ""}`} key={item.label}>
+                {item.label}
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", flex: 1, flexDirection: "column", gap: "var(--sp-3)" }}>
+            <DashboardCard>
+              <div
+                style={{
+                  padding: "var(--sp-4)",
+                  textAlign: "center",
+                  color: "var(--error)",
+                }}
+              >
+                Error loading settings: {error.message}
+              </div>
+            </DashboardCard>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
       <div>
@@ -68,6 +137,43 @@ export function Settings() {
           Manage your profile, preferences, models, and platform status.
         </p>
       </div>
+      {data && (
+        <DashboardCard>
+          <h2>User Settings</h2>
+          <div className="pathsense-field-row">
+            <div>
+              <p className="pathsense-font-semibold pathsense-text-sm">Mobility Type</p>
+              <p className="pathsense-text-xs pathsense-text-muted">User mobility device</p>
+            </div>
+            <span style={{ fontFamily: "var(--font-mono)" }}>{data.mobility_type}</span>
+          </div>
+          <div className="pathsense-field-row">
+            <div>
+              <p className="pathsense-font-semibold pathsense-text-sm">Preferred Radius</p>
+              <p className="pathsense-text-xs pathsense-text-muted">Search radius in meters</p>
+            </div>
+            <span style={{ fontFamily: "var(--font-mono)" }}>{data.preferred_radius}m</span>
+          </div>
+          <div className="pathsense-field-row">
+            <div>
+              <p className="pathsense-font-semibold pathsense-text-sm">Avoid Hazards</p>
+              <p className="pathsense-text-xs pathsense-text-muted">
+                Route planner will avoid hazards
+              </p>
+            </div>
+            <span style={{ fontFamily: "var(--font-mono)" }}>
+              {data.avoid_hazards ? "Enabled" : "Disabled"}
+            </span>
+          </div>
+          <div className="pathsense-field-row">
+            <div>
+              <p className="pathsense-font-semibold pathsense-text-sm">Theme</p>
+              <p className="pathsense-text-xs pathsense-text-muted">UI appearance</p>
+            </div>
+            <span style={{ fontFamily: "var(--font-mono)" }}>{data.theme}</span>
+          </div>
+        </DashboardCard>
+      )}
       <div style={{ display: "flex", gap: "var(--sp-4)" }}>
         <div style={{ display: "flex", width: 200, flexDirection: "column", gap: 4 }}>
           {settingsNavItems.map((item) => (
