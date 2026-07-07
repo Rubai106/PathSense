@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { Settings } from "@/features/settings/components/settings";
 
 export default function SettingsPage() {
-  return <PlaceholderPage title="Settings" />;
+  return <Settings />;
 }

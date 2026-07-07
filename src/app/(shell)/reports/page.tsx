@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { Reports } from "@/features/reports/components/reports";
 
 export default function ReportsPage() {
-  return <PlaceholderPage title="Reports" />;
+  return <Reports />;
 }

@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { Community } from "@/features/community/components/community";
 
 export default function CommunityPage() {
-  return <PlaceholderPage title="Community" />;
+  return <Community />;
 }

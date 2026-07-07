@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { RoutePlanner } from "@/features/route-planner/components/route-planner";
 
 export default function RoutePlannerPage() {
-  return <PlaceholderPage title="Route Planner" />;
+  return <RoutePlanner />;
 }
