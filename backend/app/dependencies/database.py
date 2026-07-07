@@ -1,23 +1,36 @@
 """
-Database dependency injection.
-
-Placeholder for database session management.
+Database setup and session management.
 """
-from typing import AsyncGenerator
-from app.core.logging import get_logger
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker, Session
+from typing import Generator
+from app.config.settings import settings
 
-logger = get_logger(__name__)
+# Create SQLAlchemy engine
+engine = create_engine(
+    settings.database_url,
+    pool_size=settings.database_pool_size,
+    max_overflow=settings.database_max_overflow,
+    pool_pre_ping=True,
+)
+
+# Create session factory
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# Create base class for declarative models
+Base = declarative_base()
 
 
-async def get_db_session() -> AsyncGenerator:
+def get_db() -> Generator[Session, None, None]:
     """
-    Get database session.
-
-    Placeholder - to be implemented with actual database session management.
+    Get database session for dependency injection.
 
     Yields:
         Database session
     """
-    # Placeholder - return None for now
-    logger.debug("Database session requested (placeholder)")
-    yield None
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

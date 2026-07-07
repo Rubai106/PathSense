@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     database_pool_size: int = Field(default=10, description="Database pool size")
     database_max_overflow: int = Field(default=20, description="Database max overflow")
 
+    # Supabase
+    supabase_url: str = Field(default="", description="Supabase project URL")
+    supabase_key: str = Field(default="", description="Supabase service role key")
+
     # CORS
     cors_origins: List[str] = Field(
         default=["http://localhost:3000", "http://localhost:3001"],
