@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { shellIcons } from "@/config/navigation";
@@ -17,9 +18,7 @@ export function TopNavigation() {
         setUserMenuOpen(false);
       }
     }
-
     document.addEventListener("pointerdown", onPointerDown);
-
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
@@ -36,13 +35,14 @@ export function TopNavigation() {
             background: "var(--border-color)",
           }}
         />
-        <button
-          aria-label="Notifications"
+        <Link
+          aria-label="Community reports"
           className="pathsense-btn pathsense-btn-icon"
-          type="button"
+          href="/community"
+          title="Community reports"
         >
           <Bell size={16} />
-        </button>
+        </Link>
         <div className="relative" ref={menuRef}>
           <button
             aria-expanded={userMenuOpen}
@@ -56,23 +56,38 @@ export function TopNavigation() {
           </button>
           {userMenuOpen ? (
             <div className="pathsense-menu" role="menu">
-              <button className="pathsense-menu-item w-full" role="menuitem" type="button">
+              <Link
+                className="pathsense-menu-item w-full"
+                href="/settings"
+                onClick={() => setUserMenuOpen(false)}
+                role="menuitem"
+              >
                 <User size={16} />
-                Account
-              </button>
-              <button className="pathsense-menu-item w-full" role="menuitem" type="button">
-                Preferences
-              </button>
-              <button className="pathsense-menu-item w-full" role="menuitem" type="button">
-                Sign out
-              </button>
+                Settings
+              </Link>
+              <Link
+                className="pathsense-menu-item w-full"
+                href="/documentation"
+                onClick={() => setUserMenuOpen(false)}
+                role="menuitem"
+              >
+                Documentation
+              </Link>
+              <Link
+                className="pathsense-menu-item w-full"
+                href="/"
+                onClick={() => setUserMenuOpen(false)}
+                role="menuitem"
+              >
+                Back to home
+              </Link>
             </div>
           ) : null}
         </div>
-        <button className="pathsense-btn pathsense-btn-primary pathsense-btn-sm" type="button">
+        <Link className="pathsense-btn pathsense-btn-primary pathsense-btn-sm" href="/live-camera">
           <Plus size={16} />
           New Scan
-        </button>
+        </Link>
       </div>
     </header>
   );

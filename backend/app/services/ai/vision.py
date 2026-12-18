@@ -3,6 +3,7 @@ Vision service for AI-powered accessibility analysis.
 
 Integrates with Fireworks AI vision model to analyze images for accessibility features.
 """
+import asyncio
 import base64
 import time
 from typing import Optional
@@ -19,6 +20,12 @@ from app.core.logging import get_logger
 from app.core.exceptions import InternalServerException, ServiceUnavailableException
 
 logger = get_logger(__name__)
+
+
+def vision_configured() -> bool:
+    """True only when a real Fireworks API key is configured."""
+    key = (settings.fireworks_api_key or "").strip()
+    return bool(key) and not key.lower().startswith(("your-", "your_", "placeholder", "changeme"))
 
 
 class VisionService:
@@ -38,6 +45,7 @@ class VisionService:
         self,
         image_data: bytes,
         request: VisionAnalysisRequest,
+        mime_type: str = "image/jpeg",
     ) -> VisionAnalysisResponse:
         """
         Analyze an image for accessibility features.
@@ -63,7 +71,7 @@ class VisionService:
             base64_image = self._encode_image(image_data)
 
             # Call Fireworks AI with retry logic
-            raw_response = await self._call_fireworks_with_retry(prompt, base64_image)
+            raw_response = await self._call_fireworks_with_retry(prompt, base64_image, mime_type)
 
             # Parse response
             result = self.response_parser.parse_with_fallback(raw_response)
@@ -105,6 +113,7 @@ class VisionService:
         self,
         prompt: str,
         base64_image: str,
+        mime_type: str = "image/jpeg",
     ) -> str:
         """
         Call Fireworks AI API with retry logic.
@@ -124,7 +133,7 @@ class VisionService:
 
         for attempt in range(settings.fireworks_max_retries):
             try:
-                return await self._call_fireworks(prompt, base64_image)
+                return await self._call_fireworks(prompt, base64_image, mime_type)
             except httpx.TimeoutException as e:
                 last_error = e
                 logger.warning(f"Fireworks AI timeout on attempt {attempt + 1}/{settings.fireworks_max_retries}")
@@ -156,6 +165,7 @@ class VisionService:
         self,
         prompt: str,
         base64_image: str,
+        mime_type: str = "image/jpeg",
     ) -> str:
         """
         Make a single call to Fireworks AI API.
@@ -188,7 +198,7 @@ class VisionService:
                         {
                             "type": "image_url",
                             "image_url": {
-                                "url": f"data:image/jpeg;base64,{base64_image}",
+                                "url": f"data:{mime_type};base64,{base64_image}",
                             },
                         },
                     ],
@@ -243,6 +253,3 @@ class VisionService:
         """Close the HTTP client."""
         await self.client.aclose()
 
-
-# Import asyncio for backoff
-import asyncio

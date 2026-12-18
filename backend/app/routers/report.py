@@ -1,27 +1,34 @@
 """
-Report router.
+Community report router - persisted in the JSON store.
 """
-from fastapi import APIRouter
-from app.schemas.community import ReportCreate
+from typing import Optional
+
+from fastapi import APIRouter, Query
+
+from app.core.exceptions import NotFoundException
+from app.schemas.community import (
+    CommunityReport,
+    ReportCreate,
+    ReportStatus,
+    ReportStatusUpdate,
+    ReportsResponse,
+    Severity,
+)
+from app.store import get_store, new_id, now_iso, record_history
 
 router = APIRouter()
 
 
-@router.post("/report")
+@router.post("/report", response_model=CommunityReport, status_code=201)
 async def create_report(report_data: ReportCreate):
-    """
-    Create a new community report.
-
-    Args:
-        report_data: Report creation data
-
-    Returns:
-        Mock report response
-    """
-    return {
-        "id": "mock-report-123",
-        "user_id": "mock-user-123",
-        "location": report_data.location,
+    """Create and persist a community hazard report."""
+    store = get_store()
+    now = now_iso()
+    report = {
+        "id": new_id("report"),
+        "user_id": report_data.user_id or "anonymous",
+        "username": report_data.username,
+        "location": report_data.location.model_dump(),
         "hazard_type": report_data.hazard_type,
         "description": report_data.description,
         "severity": report_data.severity,
@@ -29,51 +36,88 @@ async def create_report(report_data: ReportCreate):
         "status": "pending",
         "upvotes": 0,
         "verified": False,
-        "created_at": "2024-01-15T10:30:00Z",
-        "updated_at": "2024-01-15T10:30:00Z",
+        "created_at": now,
+        "updated_at": now,
     }
+    with store.transaction() as data:
+        data["reports"].append(report)
+        record_history(
+            data,
+            "report_created",
+            f"Hazard reported: {report['hazard_type']} ({report['severity']})",
+            {"report_id": report["id"], "hazard_type": report["hazard_type"],
+             "severity": report["severity"]},
+            user_id=report["user_id"],
+        )
+    return report
 
 
-@router.get("/reports")
-async def get_reports():
-    """
-    Get all community reports.
-
-    Returns:
-        Mock reports list
-    """
+@router.get("/reports", response_model=ReportsResponse)
+async def get_reports(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=100),
+    status: Optional[ReportStatus] = Query(None),
+    hazard_type: Optional[str] = Query(None),
+    hazard: Optional[str] = Query(None, description="Alias for hazard_type"),
+    severity: Optional[Severity] = Query(None),
+):
+    """List stored reports, newest first, with filters and pagination."""
+    reports = get_store().snapshot()["reports"]
+    wanted_hazard = hazard_type or hazard
+    if status:
+        reports = [r for r in reports if r.get("status") == status]
+    if wanted_hazard:
+        reports = [r for r in reports if r.get("hazard_type") == wanted_hazard]
+    if severity:
+        reports = [r for r in reports if r.get("severity") == severity]
+    reports.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+    total = len(reports)
+    start = (page - 1) * page_size
     return {
-        "reports": [
-            {
-                "id": "mock-report-1",
-                "user_id": "mock-user-1",
-                "location": {"lat": 40.7128, "lng": -74.0060},
-                "hazard_type": "sidewalk_damage",
-                "description": "Cracked sidewalk near intersection",
-                "severity": "medium",
-                "images": [],
-                "status": "pending",
-                "upvotes": 5,
-                "verified": False,
-                "created_at": "2024-01-15T09:00:00Z",
-                "updated_at": "2024-01-15T09:00:00Z",
-            },
-            {
-                "id": "mock-report-2",
-                "user_id": "mock-user-2",
-                "location": {"lat": 40.7138, "lng": -74.0070},
-                "hazard_type": "poor_lighting",
-                "description": "Street light not working",
-                "severity": "high",
-                "images": [],
-                "status": "verified",
-                "upvotes": 12,
-                "verified": True,
-                "created_at": "2024-01-14T15:30:00Z",
-                "updated_at": "2024-01-15T08:00:00Z",
-            },
-        ],
-        "total": 2,
-        "page": 1,
-        "page_size": 10,
+        "reports": reports[start:start + page_size],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
     }
+
+
+@router.post("/reports/{report_id}/upvote", response_model=CommunityReport)
+async def upvote_report(report_id: str):
+    """Increment a report's upvote count.
+
+    Note: there is no auth yet, so upvotes are not deduplicated per user.
+    """
+    store = get_store()
+    with store.transaction() as data:
+        for report in data["reports"]:
+            if report["id"] == report_id:
+                report["upvotes"] = int(report.get("upvotes", 0)) + 1
+                report["updated_at"] = now_iso()
+                record_history(
+                    data,
+                    "report_upvoted",
+                    f"Report upvoted: {report['hazard_type']}",
+                    {"report_id": report_id, "upvotes": report["upvotes"]},
+                )
+                return dict(report)
+    raise NotFoundException(f"Report {report_id} not found")
+
+
+@router.patch("/reports/{report_id}/status", response_model=CommunityReport)
+async def update_report_status(report_id: str, update: ReportStatusUpdate):
+    """Change a report's status (pending/verified/resolved/rejected)."""
+    store = get_store()
+    with store.transaction() as data:
+        for report in data["reports"]:
+            if report["id"] == report_id:
+                report["status"] = update.status
+                report["verified"] = update.status == "verified"
+                report["updated_at"] = now_iso()
+                record_history(
+                    data,
+                    "report_status_changed",
+                    f"Report {report['hazard_type']} marked {update.status}",
+                    {"report_id": report_id, "status": update.status},
+                )
+                return dict(report)
+    raise NotFoundException(f"Report {report_id} not found")

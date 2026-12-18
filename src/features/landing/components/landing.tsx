@@ -1,7 +1,83 @@
 import Link from "next/link";
-import { ArrowRight, Hexagon, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  BrainCircuit,
+  Camera,
+  FileText,
+  GitPullRequest,
+  Hexagon,
+  Map,
+  Scan,
+} from "lucide-react";
 
-import { landingFeatures, landingStats, navLinks } from "@/features/landing/data/landing-data";
+const navLinks = [
+  { label: "Dashboard", href: "/dashboard" },
+  { label: "Route Planner", href: "/route-planner" },
+  { label: "Community", href: "/community" },
+  { label: "Documentation", href: "/documentation" },
+];
+
+const entryCards = [
+  {
+    label: "Analyze a place",
+    detail: "Photo → accessibility score",
+    href: "/ask-pathsense",
+    icon: Scan,
+    color: "#15803D",
+    bg: "#DCFCE7",
+  },
+  {
+    label: "Live camera",
+    detail: "Capture a frame, get an assessment",
+    href: "/live-camera",
+    icon: Camera,
+    color: "#B45309",
+    bg: "#FEF3C7",
+  },
+  {
+    label: "Plan a route",
+    detail: "Real routes, hazards from reports",
+    href: "/route-planner",
+    icon: Map,
+    color: "#2563EB",
+    bg: "#EFF4FF",
+  },
+  {
+    label: "Report a hazard",
+    detail: "Help the next person through",
+    href: "/reports#new-report",
+    icon: GitPullRequest,
+    color: "#6D28D9",
+    bg: "#EDE9FE",
+  },
+];
+
+const features = [
+  {
+    title: "Photo-based accessibility analysis",
+    description:
+      "Upload or capture a photo of an entrance, ramp, or crossing. The backend AI returns a score, hazards, positive features, and a recommendation for your mobility profile — or an honest error when AI is not configured.",
+    icon: Scan,
+  },
+  {
+    title: "Routes scored against real reports",
+    description:
+      "Route planning uses a real routing engine and matches community-reported hazards near each route, so a broken elevator or blocked pavement shows up before you travel.",
+    icon: Map,
+  },
+  {
+    title: "Community hazard reporting",
+    description:
+      "File, upvote, and verify hazard reports with coordinates. Reports feed the dashboard, community view, and route scoring — nothing is filled in with sample data.",
+    icon: FileText,
+  },
+  {
+    title: "Inspectable AI reasoning",
+    description:
+      "The AI workspace shows the reasoning the model actually returned alongside detected objects and hazards, and exports the full result as JSON.",
+    icon: BrainCircuit,
+  },
+];
 
 export function Landing() {
   return (
@@ -25,23 +101,25 @@ export function Landing() {
         </div>
         <div className="landing-links">
           {navLinks.map((link) => (
-            <span key={link}>{link}</span>
+            <Link href={link.href} key={link.href}>
+              {link.label}
+            </Link>
           ))}
         </div>
         <div style={{ display: "flex", gap: 10 }}>
-          <Link className="landing-btn landing-btn-ghost" href="/dashboard">
-            Sign in
+          <Link className="landing-btn landing-btn-ghost" href="/documentation">
+            How it works
           </Link>
           <Link className="landing-btn landing-btn-primary" href="/dashboard">
-            Get started
+            Open app
           </Link>
         </div>
       </nav>
 
       <section className="landing-hero">
         <span className="landing-eyebrow">
-          <Zap size={12} />
-          Now analyzing 40,000+ locations
+          <Scan size={12} />
+          Accessibility routing and community hazard reporting
         </span>
         <h1>
           Understand spaces.
@@ -49,8 +127,9 @@ export function Landing() {
           <span>Navigate confidently.</span>
         </h1>
         <p>
-          PathSense uses computer vision and multimodal AI to read the physical world - ramps,
-          stairs, obstacles, hazards - so every route is one you can actually take.
+          PathSense assesses entrances, ramps, and paths from a photo, plans routes scored against
+          community-reported hazards, and lets people report barriers so the next person knows
+          before they go.
         </p>
         <div className="landing-hero-actions">
           <Link className="landing-btn landing-btn-primary" href="/dashboard" style={{ gap: 8 }}>
@@ -58,7 +137,7 @@ export function Landing() {
             <ArrowRight size={16} />
           </Link>
           <Link className="landing-btn landing-btn-secondary" href="/live-camera">
-            See live analysis
+            Try live camera
           </Link>
         </div>
       </section>
@@ -71,13 +150,14 @@ export function Landing() {
         </div>
         <div style={{ padding: 22, background: "#F8FAFC" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
-            {landingStats.map((stat) => {
-              const Icon = stat.icon;
+            {entryCards.map((card) => {
+              const Icon = card.icon;
               return (
-                <div
+                <Link
                   className="landing-feature-card"
-                  key={stat.label}
-                  style={{ padding: "16px 18px" }}
+                  href={card.href}
+                  key={card.label}
+                  style={{ padding: "16px 18px", textDecoration: "none", color: "inherit" }}
                 >
                   <div
                     style={{
@@ -88,29 +168,19 @@ export function Landing() {
                     }}
                   >
                     <span style={{ color: "#6B7280", fontSize: 12, fontWeight: 600 }}>
-                      {stat.label}
+                      {card.label}
                     </span>
                     <div
                       className="landing-feature-icon"
-                      style={{ marginBottom: 0, background: stat.bg }}
+                      style={{ marginBottom: 0, background: card.bg }}
                     >
-                      <Icon size={16} color={stat.color} />
+                      <Icon size={16} color={card.color} />
                     </div>
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.02em" }}>
-                    {stat.value}
+                  <div style={{ color: "#6B7280", fontSize: 11.5, fontWeight: 600 }}>
+                    {card.detail}
                   </div>
-                  <div
-                    style={{
-                      color: stat.detail.startsWith("↑") ? "#22C55E" : "#6B7280",
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      marginTop: 8,
-                    }}
-                  >
-                    {stat.detail}
-                  </div>
-                </div>
+                </Link>
               );
             })}
           </div>
@@ -120,14 +190,14 @@ export function Landing() {
       <section className="landing-section">
         <div className="landing-section-head">
           <div className="landing-kicker">How it works</div>
-          <h2>Spatial intelligence, from camera to decision</h2>
+          <h2>From a photo and a report to a route you can take</h2>
           <p>
-            Every analysis moves through the same pipeline - capture, detect, reason, and recommend
-            - regardless of the building, city, or use case.
+            Capture or upload a place, get an honest assessment, and plan around hazards the
+            community has actually reported.
           </p>
         </div>
         <div className="landing-grid-3">
-          {landingFeatures.map((feature) => {
+          {features.map((feature) => {
             const Icon = feature.icon;
             return (
               <div className="landing-feature-card" key={feature.title}>

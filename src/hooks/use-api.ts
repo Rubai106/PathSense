@@ -11,6 +11,11 @@ import {
   fetchHistory,
   analyzeImage,
   planRoute,
+  createReport,
+  upvoteReport,
+  updateReportStatus,
+  updateSettings,
+  fetchHealth,
   type AnalyzeImageParams,
 } from '@/lib/api';
 import type {
@@ -22,6 +27,10 @@ import type {
   VisionAnalysisResponse,
   RoutePlanRequest,
   RoutePlanResponse,
+  CommunityReport,
+  ReportCreateRequest,
+  SettingsUpdateRequest,
+  HealthResponse,
 } from '@/types/api';
 
 // ============================================
@@ -97,5 +106,59 @@ export function useAnalyzeImage() {
 export function usePlanRoute() {
   return useMutation<RoutePlanResponse, Error, RoutePlanRequest>({
     mutationFn: planRoute,
+  });
+}
+
+export function useCreateReport() {
+  const queryClient = useQueryClient();
+  return useMutation<CommunityReport, Error, ReportCreateRequest>({
+    mutationFn: createReport,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['reports'] });
+      queryClient.invalidateQueries({ queryKey: ['community'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
+export function useUpvoteReport() {
+  const queryClient = useQueryClient();
+  return useMutation<CommunityReport, Error, string>({
+    mutationFn: upvoteReport,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['reports'] });
+      queryClient.invalidateQueries({ queryKey: ['community'] });
+    },
+  });
+}
+
+export function useUpdateReportStatus() {
+  const queryClient = useQueryClient();
+  return useMutation<CommunityReport, Error, { id: string; status: string }>({
+    mutationFn: ({ id, status }) => updateReportStatus(id, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['reports'] });
+      queryClient.invalidateQueries({ queryKey: ['community'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
+export function useUpdateSettings() {
+  const queryClient = useQueryClient();
+  return useMutation<UserSettings, Error, SettingsUpdateRequest>({
+    mutationFn: updateSettings,
+    onSuccess: (data) => {
+      queryClient.setQueryData(['settings'], data);
+    },
+  });
+}
+
+export function useHealth() {
+  return useQuery<HealthResponse>({
+    queryKey: ['health'],
+    queryFn: fetchHealth,
+    staleTime: 1000 * 30,
+    retry: 1,
   });
 }

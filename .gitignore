@@ -13,3 +13,6 @@ pnpm-debug.log*
 *.tsbuildinfo
 __pycache__
 *.pyc
+# PathSense backend runtime data (JSON store)
+backend/data/
+.venv/

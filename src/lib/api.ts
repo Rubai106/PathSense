@@ -16,6 +16,9 @@ import type {
   VersionResponse,
   RoutePlanRequest,
   RoutePlanResponse,
+  CommunityReport,
+  ReportCreateRequest,
+  SettingsUpdateRequest,
 } from '@/types/api';
 
 // ============================================
@@ -56,6 +59,18 @@ export async function fetchReports(): Promise<ReportsResponse> {
   return apiClient.get<ReportsResponse>('/reports');
 }
 
+export async function createReport(request: ReportCreateRequest): Promise<CommunityReport> {
+  return apiClient.post<CommunityReport>('/report', request);
+}
+
+export async function upvoteReport(id: string): Promise<CommunityReport> {
+  return apiClient.post<CommunityReport>(`/reports/${encodeURIComponent(id)}/upvote`);
+}
+
+export async function updateReportStatus(id: string, status: string): Promise<CommunityReport> {
+  return apiClient.patch<CommunityReport>(`/reports/${encodeURIComponent(id)}/status`, { status });
+}
+
 // ============================================
 // Community API
 // ============================================
@@ -70,6 +85,10 @@ export async function fetchCommunityData(): Promise<CommunityData> {
 
 export async function fetchSettings(): Promise<UserSettings> {
   return apiClient.get<UserSettings>('/settings');
+}
+
+export async function updateSettings(request: SettingsUpdateRequest): Promise<UserSettings> {
+  return apiClient.put<UserSettings>('/settings', request);
 }
 
 // ============================================

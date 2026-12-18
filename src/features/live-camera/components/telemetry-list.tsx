@@ -1,10 +1,6 @@
-import type { TelemetryItem } from "@/features/live-camera/data/live-camera-data";
+export type TelemetryItem = { label: string; value: string };
 
-type TelemetryListProps = {
-  items: TelemetryItem[];
-};
-
-export function TelemetryList({ items }: TelemetryListProps) {
+export function TelemetryList({ items }: { items: TelemetryItem[] }) {
   return (
     <>
       {items.map((item) => (

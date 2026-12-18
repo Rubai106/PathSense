@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { Documentation } from "@/features/documentation/components/documentation";
 
 export default function DocumentationPage() {
-  return <PlaceholderPage title="Documentation" />;
+  return <Documentation />;
 }

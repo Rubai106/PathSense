@@ -2,8 +2,9 @@
 History related Pydantic schemas.
 """
 from datetime import datetime
+from typing import Any, Dict, List
+
 from pydantic import BaseModel, Field
-from typing import Optional, Dict, Any
 
 
 class HistoryItem(BaseModel):
@@ -14,7 +15,13 @@ class HistoryItem(BaseModel):
     action_type: str = Field(..., description="Type of action")
     description: str = Field(..., description="Action description")
     metadata: Dict[str, Any] = Field(default_factory=dict, description="Additional metadata")
-    created_at: datetime = Field(default_factory=datetime.utcnow, description="Creation timestamp")
+    created_at: datetime = Field(..., description="Creation timestamp")
 
-    class Config:
-        from_attributes = True
+
+class HistoryResponse(BaseModel):
+    """Paginated history list."""
+
+    history: List[HistoryItem]
+    total: int
+    page: int
+    page_size: int

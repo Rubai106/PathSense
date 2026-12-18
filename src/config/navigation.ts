@@ -43,7 +43,6 @@ export const shellNavGroups: ShellNavGroup[] = [
         title: "Live Camera",
         href: "/live-camera",
         icon: Scan,
-        badge: "LIVE",
       },
       {
         title: "AI Workspace",
@@ -74,7 +73,6 @@ export const shellNavGroups: ShellNavGroup[] = [
         title: "Community",
         href: "/community",
         icon: GitPullRequest,
-        badge: "14",
       },
     ],
   },
@@ -90,38 +88,22 @@ export const shellNavGroups: ShellNavGroup[] = [
         title: "Documentation",
         href: "/documentation",
         icon: HelpCircle,
-        external: true,
       },
     ],
   },
 ];
 
 export const commandPaletteItems = [
-  {
-    title: "Jump to Live Camera",
-    href: "/live-camera",
-    icon: Scan,
-  },
-  {
-    title: "Ask PathSense",
-    href: "/ask-pathsense",
-    icon: BrainCircuit,
-  },
-  {
-    title: "Plan Route: Downtown",
-    href: "/route-planner",
-    icon: Map,
-  },
-  {
-    title: "Export Latest Compliance Report",
-    href: "/reports",
-    icon: FileText,
-  },
-  {
-    title: "Manage API Keys",
-    href: "/settings",
-    icon: Settings,
-  },
+  { title: "Go to Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Start Live Camera", href: "/live-camera", icon: Scan },
+  { title: "Open AI Workspace", href: "/ai-workspace", icon: Cpu },
+  { title: "Ask PathSense", href: "/ask-pathsense", icon: BrainCircuit },
+  { title: "Plan a Route", href: "/route-planner", icon: Map },
+  { title: "View Reports", href: "/reports", icon: FileText },
+  { title: "Report a Hazard", href: "/reports#new-report", icon: Plus },
+  { title: "Community Reports", href: "/community", icon: GitPullRequest },
+  { title: "Open Settings", href: "/settings", icon: Settings },
+  { title: "Read Documentation", href: "/documentation", icon: HelpCircle },
 ] satisfies ShellNavItem[];
 
 export const shellIcons = {

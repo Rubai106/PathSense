@@ -102,6 +102,11 @@ class ApiClient {
     return response.data;
   }
 
+  public async patch<T, D = unknown>(url: string, data?: D, config?: InternalAxiosRequestConfig): Promise<T> {
+    const response = await this.client.patch<T>(url, data, config);
+    return response.data;
+  }
+
   public async delete<T>(url: string, config?: InternalAxiosRequestConfig): Promise<T> {
     const response = await this.client.delete<T>(url, config);
     return response.data;

@@ -20,15 +20,28 @@ talks to a separate FastAPI backend over HTTP.
 
 ## Features
 
-- **Dashboard** — platform overview and entry point.
-- **Live Camera** — camera-based spatial analysis workspace.
-- **AI Workspace / Ask PathSense** — AI-assisted analysis surfaces.
-- **Route Planner** — map-based route planning with Mapbox GL markers.
-- **Reports** — generated analysis and compliance-style reports.
-- **Community** — community reporting and review.
-- **Settings** — application and API configuration.
-- **Backend API** — FastAPI routers for health, dashboard, analysis, routes,
-  reports, community, settings, and history, with OpenAPI docs at `/api/docs`.
+- **Dashboard** — real totals, hazard distribution, recent activity and backend
+  health computed from stored data (honest empty state on a fresh workspace).
+- **Live Camera** — real `getUserMedia` preview; capture a frame and send it to
+  the analysis API. No fake detections.
+- **AI Workspace / Ask PathSense** — photo upload + focus prompt → vision
+  analysis. Without a provider key the API returns an honest
+  "not configured" error instead of invented results.
+- **Route Planner** — real walking routes via public OSRM (FOSSGIS foot
+  profile), alternatives, turn steps, and hazards from community reports near
+  the route. Accessibility score = 100 − Σ hazard penalties (low 4 / medium 10
+  / high 20). Mapbox map when a token is set; labelled list-only fallback
+  without one. Coordinates input (no address geocoding yet).
+- **Reports** — create hazard reports (with geolocation fill), filter by
+  status, upvote, change status, export JSON. Persisted in the backend store.
+- **Community** — real aggregates, searchable report feed, top contributors.
+- **Settings** — mobility profile and preferences saved via the API
+  (labelled device-only localStorage fallback if the backend is down).
+- **Backend API** — FastAPI with a persistent JSON store
+  (`backend/data/store.json`, `PATHSENSE_DATA_DIR` override): reports CRUD,
+  settings, history recorded from real actions, computed dashboard/community,
+  OSRM routing with labelled straight-line fallback, honest analyze.
+  OpenAPI docs at `/api/docs`. Smoke tests: `backend/tests/` (10 tests).
 
 ## Stack
 
@@ -37,7 +50,7 @@ talks to a separate FastAPI backend over HTTP.
 | Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS 4 |
 | UI / state | Radix UI, Lucide, Zustand, TanStack Query, React Hook Form, Zod |
 | Maps | Mapbox GL |
-| Backend | Python 3.12, FastAPI, Uvicorn, Pydantic, SQLAlchemy, Alembic |
+| Backend | Python 3.12, FastAPI, Uvicorn, Pydantic, JSON file store, OSRM routing |
 | Packaging | Docker (backend) |
 
 ## Run locally

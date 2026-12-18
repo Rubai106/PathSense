@@ -1,5 +1,6 @@
-import type { BadgeTone } from "@/features/dashboard/data/dashboard-data";
 import { cn } from "@/lib/utils";
+
+export type BadgeTone = "success" | "warning" | "error" | "neutral";
 
 type DashboardBadgeProps = {
   children: React.ReactNode;

@@ -1,8 +1,9 @@
 """
 Settings related Pydantic schemas.
 """
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
+
+from pydantic import BaseModel, Field, field_validator
 
 
 class Settings(BaseModel):
@@ -18,17 +19,24 @@ class Settings(BaseModel):
     theme: str = Field(default="light", description="UI theme preference")
     custom_preferences: Dict[str, Any] = Field(default_factory=dict, description="Custom preferences")
 
-    class Config:
-        from_attributes = True
+
+# Backwards-compatible alias (older code imported this name).
+UserSettings = Settings
 
 
 class SettingsUpdate(BaseModel):
-    """Schema for updating user settings."""
+    """Schema for updating user settings (partial; omitted fields keep
+    their current values)."""
 
-    mobility_type: Optional[str] = None
+    mobility_type: Optional[str] = Field(None, min_length=1, max_length=50)
     preferred_radius: Optional[int] = Field(None, ge=100, le=10000)
     avoid_hazards: Optional[bool] = None
     notification_enabled: Optional[bool] = None
-    language: Optional[str] = None
-    theme: Optional[str] = None
+    language: Optional[str] = Field(None, min_length=1, max_length=20)
+    theme: Optional[str] = Field(None, min_length=1, max_length=50)
     custom_preferences: Optional[Dict[str, Any]] = None
+
+    @field_validator("mobility_type", "language", "theme", mode="before")
+    @classmethod
+    def _strip(cls, v: object) -> object:
+        return v.strip() if isinstance(v, str) else v

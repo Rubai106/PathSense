@@ -1,145 +1,317 @@
 "use client";
 
-import { useState } from "react";
-import { LiveCameraFeed } from "@/features/live-camera/components/live-camera-feed";
-import { LiveCameraHeader } from "@/features/live-camera/components/live-camera-header";
-import { SceneUnderstandingCard } from "@/features/live-camera/components/scene-understanding-card";
-import { TelemetryCard } from "@/features/live-camera/components/telemetry-card";
+import { Camera, ImageUp, Square, Video } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import {
+  AnalysisError,
+  AnalysisResultView,
+  formatConfidence,
+} from "@/features/analysis/components/analysis-result";
+import { DashboardBadge } from "@/features/dashboard/components/dashboard-badge";
+import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
+import { TelemetryList } from "@/features/live-camera/components/telemetry-list";
 import { useAnalyzeImage } from "@/hooks/use-api";
-import { Button } from "@/components/ui/button";
+
+type CameraState = "off" | "starting" | "on" | "error";
 
 export function LiveCamera() {
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const analyzeImageMutation = useAnalyzeImage();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [cameraState, setCameraState] = useState<CameraState>("off");
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [resolution, setResolution] = useState<string | null>(null);
+  const [capturedPreview, setCapturedPreview] = useState<string | null>(null);
+  const [mobility, setMobility] = useState("wheelchair");
+  const analyze = useAnalyzeImage();
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setSelectedImage(file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setImagePreview(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraState("off");
+    setResolution(null);
+  }, []);
 
-  const handleAnalyze = () => {
-    if (selectedImage) {
-      analyzeImageMutation.mutate({ image: selectedImage });
+  useEffect(() => stopCamera, [stopCamera]);
+
+  async function startCamera() {
+    setCameraError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraState("error");
+      setCameraError(
+        "This browser does not support camera access (getUserMedia). Upload an image instead.",
+      );
+      return;
     }
-  };
+    setCameraState("starting");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      const settings = stream.getVideoTracks()[0]?.getSettings();
+      setResolution(
+        settings?.width && settings?.height ? `${settings.width}×${settings.height}` : null,
+      );
+      setCameraState("on");
+    } catch (error) {
+      setCameraState("error");
+      const name = error instanceof DOMException ? error.name : "";
+      setCameraError(
+        name === "NotAllowedError"
+          ? "Camera permission was denied. Allow camera access in your browser, or upload an image instead."
+          : name === "NotFoundError"
+            ? "No camera was found on this device. Upload an image instead."
+            : `Could not start the camera${error instanceof Error ? `: ${error.message}` : ""}. Upload an image instead.`,
+      );
+    }
+  }
+
+  function captureAndAnalyze() {
+    const video = videoRef.current;
+    if (!video || cameraState !== "on" || video.videoWidth === 0) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.drawImage(video, 0, 0);
+    setCapturedPreview(canvas.toDataURL("image/jpeg", 0.85));
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `pathsense-frame-${Date.now()}.jpg`, {
+          type: "image/jpeg",
+        });
+        analyze.mutate({ image: file, mobility_type: mobility });
+      },
+      "image/jpeg",
+      0.85,
+    );
+  }
+
+  function onUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setCapturedPreview(reader.result as string);
+    reader.readAsDataURL(file);
+    analyze.mutate({ image: file, mobility_type: mobility });
+    event.target.value = "";
+  }
+
+  const result = analyze.data?.success ? analyze.data.result : undefined;
 
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
-      <LiveCameraHeader />
-      <div style={{ display: "flex", gap: "var(--sp-3)", flexWrap: "wrap", alignItems: "center" }}>
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleImageChange}
-          style={{ display: "none" }}
-          id="image-upload"
-        />
-        <label htmlFor="image-upload">
-          <Button asChild>
-            <span>Upload Image</span>
-          </Button>
-        </label>
-        {selectedImage && (
-          <Button
-            onClick={handleAnalyze}
-            disabled={analyzeImageMutation.isPending}
-          >
-            {analyzeImageMutation.isPending ? "Analyzing..." : "Analyze Image"}
-          </Button>
-        )}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 12,
+        }}
+      >
+        <div>
+          <h1>Live Camera</h1>
+          <p className="pathsense-text-muted">
+            Point your camera at an entrance, ramp, or path, capture a frame, and the backend AI
+            assesses it. Analysis runs per captured frame — there is no continuous detection.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <label className="pathsense-text-sm">
+            Mobility{" "}
+            <select
+              className="pathsense-select"
+              onChange={(e) => setMobility(e.target.value)}
+              style={{ minWidth: 150, padding: 8 }}
+              value={mobility}
+            >
+              <option value="wheelchair">Wheelchair</option>
+              <option value="power_chair">Power chair</option>
+              <option value="cane">Cane</option>
+              <option value="walker">Walker</option>
+              <option value="low_vision">Low vision</option>
+              <option value="walking">Walking</option>
+            </select>
+          </label>
+          {cameraState === "on" ? (
+            <>
+              <button
+                className="pathsense-btn pathsense-btn-primary"
+                disabled={analyze.isPending}
+                onClick={captureAndAnalyze}
+                type="button"
+              >
+                <Camera size={16} />
+                {analyze.isPending ? "Analyzing…" : "Capture & analyze"}
+              </button>
+              <button className="pathsense-btn" onClick={stopCamera} type="button">
+                <Square size={16} /> Stop camera
+              </button>
+            </>
+          ) : (
+            <button
+              className="pathsense-btn pathsense-btn-primary"
+              disabled={cameraState === "starting"}
+              onClick={startCamera}
+              type="button"
+            >
+              <Video size={16} />
+              {cameraState === "starting" ? "Starting camera…" : "Start camera"}
+            </button>
+          )}
+          <label className="pathsense-btn" style={{ cursor: "pointer" }}>
+            <ImageUp size={16} /> Upload image
+            <input accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={onUpload} type="file" />
+          </label>
+        </div>
       </div>
-      {imagePreview && (
-        <div style={{ marginBottom: "var(--sp-3)" }}>
-          <img
-            src={imagePreview}
-            alt="Selected for analysis"
-            style={{ maxWidth: "100%", maxHeight: 300, borderRadius: 8, border: "2px solid var(--border-color)" }}
-          />
+
+      {cameraError ? (
+        <div
+          role="alert"
+          style={{
+            padding: "var(--sp-3)",
+            border: "2px solid var(--error)",
+            borderRadius: 8,
+            background: "var(--surface)",
+          }}
+        >
+          <p className="pathsense-text-sm">{cameraError}</p>
         </div>
-      )}
-      {analyzeImageMutation.isError && (
-        <div style={{ color: "var(--error)", padding: "var(--sp-3)", border: "2px solid var(--error)", borderRadius: 8 }}>
-          Error: {analyzeImageMutation.error.message}
-        </div>
-      )}
-      {analyzeImageMutation.data?.success && analyzeImageMutation.data.result && (
-        <div style={{ padding: "var(--sp-3)", border: "2px solid var(--border-color)", borderRadius: 8, background: "var(--surface)" }}>
-          <h3>Analysis Results</h3>
-          <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-            <div>
-              <p className="pathsense-text-xs pathsense-text-muted">Accessibility Score</p>
-              <p style={{ fontFamily: "var(--font-mono)", fontSize: 24, fontWeight: 700 }}>
-                {analyzeImageMutation.data.result.accessibility_score}/100
-              </p>
-            </div>
-            <div>
-              <p className="pathsense-text-xs pathsense-text-muted">Confidence</p>
-              <p style={{ fontFamily: "var(--font-mono)", fontSize: 24, fontWeight: 700 }}>
-                {analyzeImageMutation.data.result.confidence}%
-              </p>
-            </div>
-            <div>
-              <p className="pathsense-text-xs pathsense-text-muted">Estimated Difficulty</p>
-              <p style={{ fontFamily: "var(--font-mono)", fontSize: 24, fontWeight: 700 }}>
-                {analyzeImageMutation.data.result.estimated_difficulty}
-              </p>
-            </div>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <p className="pathsense-text-xs pathsense-text-muted">Scene Summary</p>
-            <p>{analyzeImageMutation.data.result.scene_summary}</p>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <p className="pathsense-text-xs pathsense-text-muted">Recommendation</p>
-            <p>{analyzeImageMutation.data.result.recommendation}</p>
-          </div>
-          {analyzeImageMutation.data.result.alternative_route && (
-            <div style={{ marginTop: 16 }}>
-              <p className="pathsense-text-xs pathsense-text-muted">Alternative Route</p>
-              <p>{analyzeImageMutation.data.result.alternative_route}</p>
-            </div>
-          )}
-          {analyzeImageMutation.data.result.hazards.length > 0 && (
-            <div style={{ marginTop: 16 }}>
-              <p className="pathsense-text-xs pathsense-text-muted">Detected Hazards</p>
-              <ul>
-                {analyzeImageMutation.data.result.hazards.map((hazard, idx) => (
-                  <li key={idx}>
-                    {hazard.type} - {hazard.severity} ({hazard.confidence}% confidence)
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {analyzeImageMutation.data.result.positive_features.length > 0 && (
-            <div style={{ marginTop: 16 }}>
-              <p className="pathsense-text-xs pathsense-text-muted">Positive Features</p>
-              <ul>
-                {analyzeImageMutation.data.result.positive_features.map((feature, idx) => (
-                  <li key={idx}>
-                    {feature.type} ({feature.confidence}% confidence)
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
+      ) : null}
+
       <div className="pathsense-hud-container">
-        <LiveCameraFeed />
+        <div className="pathsense-hud-main">
+          <div style={{ position: "absolute", top: 16, left: 16, zIndex: 2, display: "flex", gap: 8 }}>
+            <DashboardBadge tone={cameraState === "on" ? "success" : "neutral"}>
+              {cameraState === "on" ? "CAMERA ON" : cameraState === "starting" ? "STARTING" : "CAMERA OFF"}
+            </DashboardBadge>
+            {resolution ? (
+              <DashboardBadge className="pathsense-font-mono">{resolution}</DashboardBadge>
+            ) : null}
+          </div>
+          <video
+            autoPlay
+            muted
+            playsInline
+            ref={videoRef}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: cameraState === "on" ? "block" : "none",
+            }}
+          />
+          {cameraState !== "on" ? (
+            <div style={{ textAlign: "center", padding: "var(--sp-4)", maxWidth: 420 }}>
+              <p className="pathsense-font-semibold">Camera is off</p>
+              <p className="pathsense-text-sm pathsense-text-muted" style={{ marginTop: 6 }}>
+                Start the camera to preview it here, or upload a photo of the place you want
+                assessed. Nothing is detected or recorded until you capture a frame.
+              </p>
+            </div>
+          ) : null}
+        </div>
+
         <div className="pathsense-hud-sidebar">
-          <TelemetryCard />
-          <SceneUnderstandingCard />
+          <DashboardCard style={{ padding: 16 }}>
+            <h3>Session</h3>
+            <TelemetryList
+              items={[
+                { label: "Camera", value: cameraState === "on" ? "On" : "Off" },
+                { label: "Resolution", value: resolution ?? "—" },
+                { label: "Mobility profile", value: mobility.replaceAll("_", " ") },
+                {
+                  label: "Last analysis",
+                  value: analyze.isPending
+                    ? "Running…"
+                    : result
+                      ? `${Math.round(result.accessibility_score)}/100`
+                      : analyze.isError || (analyze.data && !analyze.data.success)
+                        ? "Failed"
+                        : "None yet",
+                },
+                ...(analyze.data?.processing_time_ms
+                  ? [
+                      {
+                        label: "Processing time",
+                        value: `${Math.round(analyze.data.processing_time_ms)} ms`,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </DashboardCard>
+
+          <DashboardCard style={{ flex: 1, padding: 16 }}>
+            <h3>Scene understanding</h3>
+            {analyze.isPending ? (
+              <p className="pathsense-text-sm pathsense-text-muted">
+                Sending the frame to the backend for analysis…
+              </p>
+            ) : result ? (
+              <>
+                <p className="pathsense-text-sm">{result.scene_summary}</p>
+                <div style={{ marginTop: 12 }}>
+                  <DashboardBadge tone={result.accessibility_score >= 70 ? "success" : result.accessibility_score >= 40 ? "warning" : "error"}>
+                    {result.estimated_difficulty} difficulty · {formatConfidence(result.confidence)} confidence
+                  </DashboardBadge>
+                </div>
+                {result.hazards.length > 0 ? (
+                  <ul className="pathsense-text-sm" style={{ marginTop: 12, paddingLeft: 18 }}>
+                    {result.hazards.map((hazard, idx) => (
+                      <li key={`${hazard.type}-${idx}`}>
+                        {hazard.type} ({hazard.severity})
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="pathsense-text-sm pathsense-text-muted" style={{ marginTop: 12 }}>
+                    No hazards detected in the captured frame.
+                  </p>
+                )}
+                <p className="pathsense-text-sm" style={{ marginTop: 12 }}>
+                  {result.recommendation}
+                </p>
+              </>
+            ) : (
+              <p className="pathsense-text-sm pathsense-text-muted">
+                No analysis yet. Capture a frame or upload an image and the model&apos;s findings
+                will appear here — nothing is shown before a real analysis runs.
+              </p>
+            )}
+            {capturedPreview ? (
+              <div style={{ marginTop: 16 }}>
+                <p className="pathsense-text-xs pathsense-text-muted">Frame sent for analysis</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  alt="Frame sent for analysis"
+                  src={capturedPreview}
+                  style={{
+                    width: "100%",
+                    marginTop: 6,
+                    borderRadius: 6,
+                    border: "2px solid var(--border-color)",
+                  }}
+                />
+              </div>
+            ) : null}
+          </DashboardCard>
         </div>
       </div>
+
+      {analyze.isError ? <AnalysisError error={analyze.error} /> : null}
+      {analyze.data ? <AnalysisResultView data={analyze.data} /> : null}
     </section>
   );
 }

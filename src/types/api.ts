@@ -225,3 +225,21 @@ export interface RoutePlanRequest {
 export interface RoutePlanResponse {
   routes: PlannedRoute[];
 }
+
+export interface ReportCreateRequest {
+  location: { lat: number; lng: number };
+  hazard_type: string;
+  description: string;
+  severity: string;
+  images?: string[];
+}
+
+export interface SettingsUpdateRequest {
+  mobility_type?: string;
+  preferred_radius?: number;
+  avoid_hazards?: boolean;
+  notification_enabled?: boolean;
+  language?: string;
+  theme?: string;
+  custom_preferences?: Record<string, unknown>;
+}

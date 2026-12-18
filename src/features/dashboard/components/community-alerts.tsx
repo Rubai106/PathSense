@@ -1,43 +1,52 @@
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
-import { communityAlerts } from "@/features/dashboard/data/dashboard-data";
+import type { DashboardMetrics } from "@/types/api";
 
-interface CommunityAlertsProps {
+export function HazardDistribution({
+  data,
+  isLoading,
+}: {
+  data?: DashboardMetrics;
   isLoading?: boolean;
-}
-
-export function CommunityAlerts({ isLoading }: CommunityAlertsProps) {
+}) {
   if (isLoading) {
     return (
       <DashboardCard className="pathsense-col-4" style={{ background: "var(--warning)" }}>
         <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <span className="pathsense-text-muted">Loading...</span>
+          <span className="pathsense-text-muted">Loading…</span>
         </div>
       </DashboardCard>
     );
   }
-
+  const entries = Object.entries(data?.hazard_distribution ?? {}).sort((a, b) => b[1] - a[1]);
+  const max = entries[0]?.[1] ?? 0;
   return (
     <DashboardCard className="pathsense-col-4" style={{ background: "var(--warning)" }}>
-      <h3>Live Community Alerts</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 8 }}>
-        {communityAlerts.map((alert) => (
-          <div
-            key={`${alert.title}-${alert.timeAgo}`}
-            style={{
-              padding: 12,
-              border: "2px solid var(--border-color)",
-              borderRadius: 6,
-              background: "rgba(255,255,255,0.5)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-              <span className="pathsense-font-semibold pathsense-text-sm">{alert.title}</span>
-              <span className="pathsense-font-mono pathsense-text-xs">{alert.timeAgo}</span>
+      <h3>Reported hazards by type</h3>
+      {entries.length === 0 ? (
+        <p className="pathsense-text-sm" style={{ marginTop: 8 }}>
+          No hazards reported yet. When community reports come in, their types are counted here.
+        </p>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 8 }}>
+          {entries.map(([type, count]) => (
+            <div
+              key={type}
+              style={{ padding: 12, border: "2px solid var(--border-color)", borderRadius: 6, background: "rgba(255,255,255,0.5)" }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                <span className="pathsense-font-semibold pathsense-text-sm">{type.replaceAll("_", " ")}</span>
+                <span className="pathsense-font-mono pathsense-text-xs">{count}</span>
+              </div>
+              <div className="pathsense-progress-bar">
+                <div
+                  className="pathsense-progress-fill"
+                  style={{ width: max ? `${(count / max) * 100}%` : "0%", background: "var(--pathsense-primary)" }}
+                />
+              </div>
             </div>
-            <p className="pathsense-text-sm">{alert.description}</p>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </DashboardCard>
   );
 }

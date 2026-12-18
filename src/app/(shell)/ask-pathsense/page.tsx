@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { AskPathSense } from "@/features/ask-pathsense/components/ask-pathsense";
 
 export default function AskPathSensePage() {
-  return <PlaceholderPage title="Ask PathSense" />;
+  return <AskPathSense />;
 }

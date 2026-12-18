@@ -3,7 +3,7 @@ export function MissionControlHeader() {
     <div>
       <h1>Mission Control</h1>
       <p className="pathsense-text-muted">
-        System telemetry, platform health, and recent spatial analyses.
+        Live counts from the PathSense backend: reports, routes, hazards, and backend health.
       </p>
     </div>
   );

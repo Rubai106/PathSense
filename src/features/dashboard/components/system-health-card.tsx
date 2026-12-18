@@ -1,36 +1,49 @@
+"use client";
+
 import { DashboardBadge } from "@/features/dashboard/components/dashboard-badge";
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
-import { systemHealth } from "@/features/dashboard/data/dashboard-data";
+import { useHealth } from "@/hooks/use-api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
-interface SystemHealthCardProps {
-  isLoading?: boolean;
-}
-
-export function SystemHealthCard({ isLoading }: SystemHealthCardProps) {
-  if (isLoading) {
+export function SystemHealthCard({ isLoading }: { isLoading?: boolean }) {
+  const health = useHealth();
+  if (isLoading || health.isLoading) {
     return (
       <DashboardCard className="pathsense-col-4">
         <div style={{ height: 100, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <span className="pathsense-text-muted">Loading...</span>
+          <span className="pathsense-text-muted">Checking backend…</span>
         </div>
       </DashboardCard>
     );
   }
-
   return (
     <DashboardCard className="pathsense-col-4">
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
-        <h3>System Health</h3>
-        <DashboardBadge tone="success">Operational</DashboardBadge>
+        <h3>Backend health</h3>
+        <DashboardBadge tone={health.data ? "success" : "error"}>
+          {health.data ? health.data.status : "Unreachable"}
+        </DashboardBadge>
       </div>
-      <div style={{ marginTop: 12 }}>
-        {systemHealth.map((metric) => (
-          <div className="pathsense-meta-row" key={metric.label}>
-            <span className="pathsense-meta-key">{metric.label}</span>
-            <span className="pathsense-meta-val">{metric.value}</span>
+      {health.data ? (
+        <div style={{ marginTop: 12 }}>
+          <div className="pathsense-meta-row">
+            <span className="pathsense-meta-key">Service</span>
+            <span className="pathsense-meta-val">{health.data.service}</span>
           </div>
-        ))}
-      </div>
+          <div className="pathsense-meta-row">
+            <span className="pathsense-meta-key">Version</span>
+            <span className="pathsense-meta-val">{health.data.version}</span>
+          </div>
+          <div className="pathsense-meta-row">
+            <span className="pathsense-meta-key">Environment</span>
+            <span className="pathsense-meta-val">{health.data.environment}</span>
+          </div>
+        </div>
+      ) : (
+        <p className="pathsense-text-sm pathsense-text-muted" style={{ marginTop: 12 }}>
+          {getApiErrorMessage(health.error, "The backend did not answer GET /health.")}
+        </p>
+      )}
     </DashboardCard>
   );
 }
